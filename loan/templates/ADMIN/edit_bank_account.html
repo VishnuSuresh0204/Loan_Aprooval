@@ -1,0 +1,58 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Edit Bank Account | Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="adm-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <h4 class="fw-bold mb-0">Edit Bank Account</h4>
+        <a href="{% url 'view_bank_accounts' %}" class="btn btn-sm btn-outline-secondary">Back</a>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Bank *</label>
+            <select name="bank" class="form-select" required>
+              {% for b in banks %}
+                <option value="{{ b.id }}" {% if b.id == account.bank.id %}selected{% endif %}>{{ b.bank_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Account Holder Name *</label>
+            <input type="text" name="account_holder_name" value="{{ account.account_holder_name }}" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Account Number *</label>
+            <input type="text" name="account_number" value="{{ account.account_number }}" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Account Type *</label>
+            <input type="text" name="account_type" value="{{ account.account_type }}" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Branch Name *</label>
+            <input type="text" name="branch_name" value="{{ account.branch_name }}" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">IFSC Code *</label>
+            <input type="text" name="ifsc_code" value="{{ account.ifsc_code }}" class="form-control" required>
+          </div>
+          <div class="col-12">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="is_primary" id="isPrimary" {% if account.is_primary %}checked{% endif %}>
+              <label class="form-check-label small fw-semibold" for="isPrimary">Set as Primary Account</label>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 text-end">
+          <button type="submit" class="btn btn-adm px-4">Update Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
