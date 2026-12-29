@@ -1,0 +1,34 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Prediction Details | Admin{% endblock %}
+
+{% block content %}
+<div class="adm-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+    <div>
+      <h4 class="fw-bold mb-0">Prediction Details: {{ prediction.application.application_number }}</h4>
+      <small class="text-muted">Model: {{ prediction.model_version|default:"Standard" }}</small>
+    </div>
+    <a href="{% url 'admin_ml_activities' %}" class="btn btn-sm btn-outline-secondary">Back</a>
+  </div>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="p-3 bg-light rounded border"><strong>Result:</strong> {{ prediction.get_predicted_result_display }}</div></div>
+    <div class="col-md-4"><div class="p-3 bg-light rounded border"><strong>Probability:</strong> {{ prediction.approval_probability }}%</div></div>
+    <div class="col-md-4"><div class="p-3 bg-light rounded border"><strong>Risk Level:</strong> {{ prediction.get_risk_level_display }}</div></div>
+  </div>
+  <div class="mb-4">
+    <h6 class="fw-bold">Prediction Reason</h6>
+    <p class="text-muted">{{ prediction.prediction_reason|default:"-" }}</p>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-6">
+      <h6 class="fw-bold">Input Data</h6>
+      <pre class="bg-light p-3 rounded border small">{{ prediction.input_data }}</pre>
+    </div>
+    <div class="col-md-6">
+      <h6 class="fw-bold">Feature Importance</h6>
+      <pre class="bg-light p-3 rounded border small">{{ prediction.feature_importance }}</pre>
+    </div>
+  </div>
+</div>
+{% endblock %}
