@@ -12,9 +12,6 @@ class Login(AbstractUser):
 
     user_type = models.CharField(max_length=50, blank=True)
 
-    # Do not store actual passwords in this field.
-    view_pass = models.CharField(max_length=255, blank=True)
-
     def __str__(self):
         return self.username
 
