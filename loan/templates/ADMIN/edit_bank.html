@@ -1,0 +1,68 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Edit Bank | Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="adm-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <h4 class="fw-bold mb-0">Edit Bank: {{ bank.bank_name }}</h4>
+        <a href="{% url 'view_banks' %}" class="btn btn-sm btn-outline-secondary">Back</a>
+      </div>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Bank Name *</label>
+            <input type="text" name="bank_name" value="{{ bank.bank_name }}" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Bank Code *</label>
+            <input type="text" name="bank_code" value="{{ bank.bank_code }}" class="form-control" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Email</label>
+            <input type="email" name="email" value="{{ bank.email }}" class="form-control">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Phone</label>
+            <input type="text" name="phone" value="{{ bank.phone }}" class="form-control">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Website</label>
+            <input type="url" name="website" value="{{ bank.website }}" class="form-control">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Branch Name</label>
+            <input type="text" name="branch_name" value="{{ bank.branch_name }}" class="form-control">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Branch Code</label>
+            <input type="text" name="branch_code" value="{{ bank.branch_code }}" class="form-control">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">IFSC Code</label>
+            <input type="text" name="ifsc_code" value="{{ bank.ifsc_code }}" class="form-control">
+          </div>
+          <div class="col-md-12">
+            <label class="form-label fw-semibold small">Address *</label>
+            <textarea name="address" rows="2" class="form-control" required>{{ bank.address }}</textarea>
+          </div>
+          <div class="col-md-12">
+            <label class="form-label fw-semibold small">Description</label>
+            <textarea name="description" rows="2" class="form-control">{{ bank.description }}</textarea>
+          </div>
+          <div class="col-md-12">
+            <label class="form-label fw-semibold small">Replace Logo</label>
+            <input type="file" name="bank_logo" class="form-control" accept="image/*">
+          </div>
+        </div>
+        <div class="mt-4 text-end">
+          <button type="submit" class="btn btn-adm px-4">Update Bank</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
