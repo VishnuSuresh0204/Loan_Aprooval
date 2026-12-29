@@ -1,0 +1,49 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Document Requirements | Admin{% endblock %}
+
+{% block content %}
+<div class="adm-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-0">Document Requirements: {{ loan.loan_name }}</h4>
+      <small class="text-muted">{{ loan.bank.bank_name }}</small>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'view_bank_loans' %}" class="btn btn-sm btn-outline-secondary">Back to Loans</a>
+      <a href="{% url 'add_document_requirement' loan.id %}" class="btn btn-adm btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Document</a>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Document Name</th>
+          <th>Description</th>
+          <th>Allowed Types</th>
+          <th>Mandatory</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for doc in documents %}
+        <tr>
+          <td class="fw-semibold">{{ doc.document_name }}</td>
+          <td class="small">{{ doc.description|default:"-" }}</td>
+          <td><code>{{ doc.allowed_file_types }}</code></td>
+          <td>{% if doc.is_mandatory %}<span class="badge bg-danger-subtle text-danger">Mandatory</span>{% else %}<span class="badge bg-secondary-subtle text-secondary">Optional</span>{% endif %}</td>
+          <td>
+            <div class="btn-group btn-group-sm">
+              <a href="{% url 'edit_document_requirement' doc.id %}" class="btn btn-outline-primary">Edit</a>
+              <a href="{% url 'delete_document_requirement' doc.id %}" class="btn btn-outline-danger" onclick="return confirm('Delete document requirement?')">Delete</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No document requirements configured.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
