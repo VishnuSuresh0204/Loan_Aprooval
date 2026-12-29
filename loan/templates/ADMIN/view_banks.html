@@ -1,0 +1,63 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}View Banks | Admin{% endblock %}
+
+{% block content %}
+<div class="adm-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-0">Partner Banks</h4>
+      <small class="text-muted">Manage registered banks and their active status</small>
+    </div>
+    <a href="{% url 'add_bank' %}" class="btn btn-adm btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Bank</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Logo</th>
+          <th>Bank</th>
+          <th>Code / IFSC</th>
+          <th>Branch</th>
+          <th>Contact</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in banks %}
+        <tr>
+          <td>
+            {% if b.bank_logo %}
+              <img src="{{ b.bank_logo.url }}" alt="{{ b.bank_name }}" class="rounded" style="width:42px;height:42px;object-fit:cover;">
+            {% else %}
+              <span class="badge bg-primary-subtle text-primary p-2"><i class="bi bi-bank"></i></span>
+            {% endif %}
+          </td>
+          <td class="fw-semibold">{{ b.bank_name }}</td>
+          <td>{{ b.bank_code }} <br><small class="text-muted">{{ b.ifsc_code }}</small></td>
+          <td>{{ b.branch_name|default:"-" }}</td>
+          <td class="small">{{ b.email }}<br>{{ b.phone }}</td>
+          <td>
+            {% if b.is_active %}
+              <span class="badge bg-success-subtle text-success">Active</span>
+            {% else %}
+              <span class="badge bg-secondary-subtle text-secondary">Inactive</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="btn-group btn-group-sm">
+              <a href="{% url 'edit_bank' b.id %}" class="btn btn-outline-primary">Edit</a>
+              <a href="{% url 'toggle_bank_status' b.id %}" class="btn btn-outline-warning">Toggle</a>
+              <a href="{% url 'delete_bank' b.id %}" class="btn btn-outline-danger" onclick="return confirm('Delete this bank?')">Delete</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No banks added yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
