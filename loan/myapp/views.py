@@ -13,6 +13,23 @@ from .models import *
 
 
 # ==========================================
+# PUBLIC HOME
+# ==========================================
+
+def home(request):
+    categories = LoanCategory.objects.filter(is_active=True).order_by('category_name')
+    banks = Bank.objects.filter(is_active=True).order_by('bank_name')[:6]
+    total_banks = Bank.objects.filter(is_active=True).count()
+    total_loans = BankLoan.objects.filter(is_active=True).count()
+    return render(request, 'home.html', {
+        'categories': categories,
+        'banks': banks,
+        'total_banks': total_banks,
+        'total_loans': total_loans,
+    })
+
+
+# ==========================================
 # LOGIN AND LOGOUT
 # ==========================================
 
@@ -2243,40 +2260,50 @@ def user_apply_loan(request, id):
             )
 
             # ==================================
-            # ML PREDICTION
+            # ML PREDICTION (waelGabsi01/loan-approval-prediction)
             # ==================================
 
-            model_path = os.path.join(settings.BASE_DIR, 'loan_model.pkl')
+            model_path = os.path.join(settings.BASE_DIR, 'model.pkl')
+            scaler_path = os.path.join(settings.BASE_DIR, 'scaler.pkl')
 
-            if os.path.exists(model_path):
+            if os.path.exists(model_path) and os.path.exists(scaler_path):
 
                 try:
+                    import pickle
+                    import pandas as pd
 
-                    model = joblib.load(model_path)
+                    with open(model_path, 'rb') as f:
+                        model = pickle.load(f)
+                    with open(scaler_path, 'rb') as f:
+                        scaler = pickle.load(f)
 
-                    employment_mapping = {
-                        'salaried': 0,
-                        'self_employed': 1,
-                        'business': 2,
-                        'unemployed': 3,
-                        'retired': 4
+                    no_of_dependents = int(request.POST.get('no_of_dependents') or 0)
+                    education = int(request.POST.get('education') or 1)
+                    self_employed = 1 if financial.employment_type in ('self_employed', 'business') else 0
+                    income_annum = float(financial.monthly_income) * 12.0
+                    loan_amount = float(requested_amount)
+                    loan_term_years = round(float(requested_tenure) / 12.0, 2)
+                    cibil_score_val = float(financial.cibil_score)
+                    total_assets = float(request.POST.get('total_assets') or 0)
+
+                    feature_dict = {
+                        'no_of_dependents': no_of_dependents,
+                        'education': education,
+                        'self_employed': self_employed,
+                        'income_annum': income_annum,
+                        'loan_amount': loan_amount,
+                        'loan_term': loan_term_years,
+                        'cibil_score': cibil_score_val,
+                        'Assets': total_assets,
                     }
 
-                    input_data = [[
-                        float(financial.cibil_score),
-                        float(financial.monthly_income),
-                        employment_mapping.get(financial.employment_type, 0),
-                        float(financial.work_experience),
-                        float(financial.existing_loan_amount),
-                        float(financial.monthly_emi),
-                        float(requested_amount),
-                        float(requested_tenure)
-                    ]]
+                    input_df = pd.DataFrame([feature_dict])
+                    scaled_input = scaler.transform(input_df)
 
-                    prediction = model.predict(input_data)[0]
+                    prediction = model.predict(scaled_input)[0]
 
                     if hasattr(model, 'predict_proba'):
-                        probability = float(model.predict_proba(input_data)[0][1]) * 100
+                        probability = float(model.predict_proba(scaled_input)[0][1]) * 100
                     else:
                         probability = 100.0 if int(prediction) == 1 else 0.0
 
@@ -2287,23 +2314,25 @@ def user_apply_loan(request, id):
                         result = 'not_eligible'
                         risk = 'high'
 
+                    contributions = {}
+                    if hasattr(model, 'coef_'):
+                        for col, coef_val, scaled_val in zip(
+                            input_df.columns, model.coef_[0], scaled_input[0]
+                        ):
+                            contributions[col] = round(float(coef_val * scaled_val), 4)
+
                     LoanPrediction.objects.create(
                         application=application,
                         predicted_result=result,
                         approval_probability=round(probability, 2),
                         risk_level=risk,
-                        prediction_reason='ML model prediction based on submitted financial and loan details.',
-                        input_data={
-                            'cibil_score': financial.cibil_score,
-                            'monthly_income': float(financial.monthly_income),
-                            'employment_type': financial.employment_type,
-                            'work_experience': float(financial.work_experience),
-                            'existing_loan_amount': float(financial.existing_loan_amount),
-                            'monthly_emi': float(financial.monthly_emi),
-                            'requested_amount': float(requested_amount),
-                            'requested_tenure': int(requested_tenure)
-                        },
-                        model_version='loan_model.pkl',
+                        prediction_reason=(
+                            f'Predicted via waelGabsi01/loan-approval-prediction '
+                            f'(LogisticRegression + StandardScaler) with {round(probability, 2)}% approval probability.'
+                        ),
+                        feature_importance=contributions,
+                        input_data=feature_dict,
+                        model_version='waelGabsi01/loan-approval-prediction',
                         is_latest=True
                     )
 
