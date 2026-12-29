@@ -1,0 +1,53 @@
+{% extends 'OFFICER/commen.html' %}
+
+{% block title %}Assigned Applications | Officer{% endblock %}
+
+{% block content %}
+<div class="off-card p-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <h4 class="fw-bold mb-0">Assigned Loan Applications</h4>
+    <form method="get" class="d-flex gap-2">
+      <select name="status" class="form-select form-select-sm" style="width:auto;">
+        <option value="">All Statuses</option>
+        <option value="submitted" {% if selected_status == 'submitted' %}selected{% endif %}>Submitted</option>
+        <option value="pending" {% if selected_status == 'pending' %}selected{% endif %}>Pending</option>
+        <option value="under_review" {% if selected_status == 'under_review' %}selected{% endif %}>Under Review</option>
+        <option value="additional_documents" {% if selected_status == 'additional_documents' %}selected{% endif %}>Additional Docs</option>
+        <option value="approved" {% if selected_status == 'approved' %}selected{% endif %}>Approved</option>
+        <option value="rejected" {% if selected_status == 'rejected' %}selected{% endif %}>Rejected</option>
+      </select>
+      <button type="submit" class="btn btn-off btn-sm">Filter</button>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>App #</th>
+          <th>Applicant</th>
+          <th>Bank &amp; Loan</th>
+          <th>Amount</th>
+          <th>CIBIL</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td class="fw-semibold">{{ app.application_number }}</td>
+          <td>{{ app.user.name }}</td>
+          <td>{{ app.loan.loan_name }}<br><small class="text-muted">{{ app.loan.bank.bank_name }}</small></td>
+          <td>&#8377;{{ app.requested_amount }}</td>
+          <td>{{ app.cibil_score }}</td>
+          <td><span class="badge bg-warning-subtle text-dark">{{ app.get_application_status_display }}</span></td>
+          <td><a href="{% url 'officer_application_details' app.id %}" class="btn btn-sm btn-off">Inspect</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No applications found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
