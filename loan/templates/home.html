@@ -1,0 +1,190 @@
+{% extends 'commen.html' %}
+{% load static %}
+
+{% block title %}CrediSphere | Smart Bank Loans &amp; AI Eligibility Prediction{% endblock %}
+
+{% block content %}
+<!-- Hero Banner with Full-Bleed Finance Background -->
+<section class="py-5" style="background: linear-gradient(120deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 27, 75, 0.82) 55%, rgba(5, 150, 105, 0.72) 100%), url('{% static 'assets/img/hero-finance-bg.jpg' %}') center/cover no-repeat; color: #fff;">
+  <div class="container py-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill mb-3" style="background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(16, 185, 129, 0.45); color: #6ee7b7; font-size: 0.85rem;">
+          <i class="bi bi-cpu-fill"></i> AI-Assisted Credit &amp; Eligibility Assessment
+        </div>
+        <h1 class="display-5 fw-bold mb-3">Compare Bank Loans, Check AI Eligibility &amp; Apply Seamlessly</h1>
+        <p class="lead opacity-90 mb-4">
+          Connect with verified partner banks, evaluate your approval probability using machine learning before processing, upload required documents, and track officer decisions in real time.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          {% if request.session.username %}
+            {% if request.session.usertype == 'Admin' %}
+              <a href="{% url 'admin_home' %}" class="btn btn-success btn-lg px-4 fw-semibold"><i class="bi bi-speedometer2 me-2"></i>Open Admin Console</a>
+            {% elif request.session.usertype == 'Loan Officer' %}
+              <a href="{% url 'officer_home' %}" class="btn btn-success btn-lg px-4 fw-semibold"><i class="bi bi-briefcase me-2"></i>Open Officer Portal</a>
+            {% else %}
+              <a href="{% url 'user_home' %}" class="btn btn-success btn-lg px-4 fw-semibold"><i class="bi bi-person-badge me-2"></i>Open My Dashboard</a>
+            {% endif %}
+          {% else %}
+            <a href="{% url 'user_register' %}" class="btn btn-success btn-lg px-4 fw-semibold"><i class="bi bi-person-plus me-2"></i>Apply as Customer</a>
+            <a href="{% url 'login' %}" class="btn btn-outline-light btn-lg px-4"><i class="bi bi-box-arrow-in-right me-2"></i>Sign In</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="bg-white text-dark rounded-4 overflow-hidden shadow-lg border">
+          <img src="{% static 'assets/img/loan-consultation.jpg' %}" alt="Loan Officer Consultation" class="w-100 object-fit-cover" style="height: 170px;">
+          <div class="p-4">
+            <div class="d-flex justify-content-between align-items-center pb-3 mb-3 border-bottom">
+              <div>
+                <h5 class="fw-bold mb-0">Platform Snapshot</h5>
+                <small class="text-muted">Live Lending Network</small>
+              </div>
+              <span class="badge bg-success-subtle text-success px-3 py-2 rounded-pill">Active</span>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-6">
+                <div class="p-3 rounded-3" style="background: #eef2ff;">
+                  <div class="fs-3 fw-bold text-primary">{{ total_banks|default:"0" }}</div>
+                  <div class="small text-muted fw-semibold">Partner Banks</div>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="p-3 rounded-3" style="background: #ecfdf5;">
+                  <div class="fs-3 fw-bold text-success">{{ total_loans|default:"0" }}</div>
+                  <div class="small text-muted fw-semibold">Loan Schemes</div>
+                </div>
+              </div>
+            </div>
+            <div class="d-grid gap-2 small">
+              <div class="d-flex align-items-center gap-2 p-2 rounded bg-light">
+                <i class="bi bi-shield-check text-success fs-5"></i>
+                <span>Instant CIBIL &amp; Income-to-EMI Ratio Validation</span>
+              </div>
+              <div class="d-flex align-items-center gap-2 p-2 rounded bg-light">
+                <i class="bi bi-file-earmark-lock text-primary fs-5"></i>
+                <span>Direct Document Verification by Loan Officers</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Loan Categories -->
+{% if categories %}
+<section id="categories" class="py-5 bg-white bg-opacity-75 border-bottom">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <span class="text-uppercase fw-bold small" style="color: var(--cs-indigo); letter-spacing: 0.08em;">Lending Portfolio</span>
+        <h2 class="fw-bold mb-0">Available Loan Categories</h2>
+      </div>
+      <a href="{% url 'login' %}" class="btn btn-outline-indigo btn-sm">Explore All Loans</a>
+    </div>
+    <div class="row g-3">
+      {% for cat in categories %}
+        <div class="col-6 col-md-4 col-lg-3">
+          <div class="cs-card p-3 h-100 text-center">
+            {% if cat.image %}
+              <img src="{{ cat.image.url }}" alt="{{ cat.category_name }}" class="rounded-3 mb-3 object-fit-cover" style="width: 68px; height: 68px;">
+            {% else %}
+              <div class="cs-logo-mark mx-auto mb-3"><i class="bi bi-cash-coin"></i></div>
+            {% endif %}
+            <h6 class="fw-bold mb-1">{{ cat.category_name }}</h6>
+            <p class="text-muted small mb-0 text-truncate">{{ cat.description|default:"Flexible terms and competitive rates." }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- AI Engine & Features with Visual Cards -->
+<section id="ai-engine" class="py-5">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="text-uppercase fw-bold small" style="color: var(--cs-emerald); letter-spacing: 0.08em;">Why CrediSphere</span>
+      <h2 class="fw-bold">Built for Clarity, Speed &amp; Risk Accuracy</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="cs-card overflow-hidden h-100 border-top border-4 border-primary">
+          <img src="{% static 'assets/img/ai-analytics-card.jpg' %}" alt="AI Credit Risk Analytics" class="w-100 object-fit-cover" style="height: 190px;">
+          <div class="p-4">
+            <h5 class="fw-bold"><i class="bi bi-graph-up-arrow text-primary me-2"></i>ML Eligibility Prediction</h5>
+            <p class="text-muted small mb-0">Every application is evaluated against CIBIL score, monthly income, existing EMIs, and work experience to compute risk level and approval probability.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="cs-card overflow-hidden h-100 border-top border-4 border-success">
+          <img src="{% static 'assets/img/loan-consultation.jpg' %}" alt="Dedicated Loan Officers" class="w-100 object-fit-cover" style="height: 190px;">
+          <div class="p-4">
+            <h5 class="fw-bold"><i class="bi bi-person-check text-success me-2"></i>Dedicated Loan Officers</h5>
+            <p class="text-muted small mb-0">Assigned bank officers review uploaded KYC &amp; income proofs, request additional documents if needed, and communicate directly with applicants.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="cs-card overflow-hidden h-100 border-top border-4 border-warning">
+          <img src="{% static 'assets/img/services.jpg' %}" alt="Full Audit Timeline" class="w-100 object-fit-cover" style="height: 190px;">
+          <div class="p-4">
+            <h5 class="fw-bold"><i class="bi bi-clock-history text-warning me-2"></i>Full Audit Timeline</h5>
+            <p class="text-muted small mb-0">Track every status transition from submission to approval or rejection, with clear officer remarks and instant notifications.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Process Section with Visual Showcase -->
+<section id="process" class="py-5 bg-white bg-opacity-75 border-top">
+  <div class="container">
+    <div class="row align-items-center g-4 mb-4">
+      <div class="col-lg-5">
+        <img src="{% static 'assets/img/about.jpg' %}" alt="Digital Banking Journey" class="img-fluid rounded-4 shadow-sm w-100 object-fit-cover" style="max-height: 280px;">
+      </div>
+      <div class="col-lg-7">
+        <span class="text-uppercase fw-bold small" style="color: var(--cs-indigo); letter-spacing: 0.08em;">How It Works</span>
+        <h2 class="fw-bold mb-3">Simple 4-Step Loan Journey</h2>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="p-3 rounded-3 border bg-light h-100">
+              <span class="badge bg-primary mb-2">01</span>
+              <h6 class="fw-bold">Register &amp; Financial Profile</h6>
+              <p class="text-muted small mb-0">Create your account and enter CIBIL score, income, and employment details.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 rounded-3 border bg-light h-100">
+              <span class="badge bg-primary mb-2">02</span>
+              <h6 class="fw-bold">Choose Bank Loan</h6>
+              <p class="text-muted small mb-0">Compare interest rates, tenures, and eligibility criteria across banks.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 rounded-3 border bg-light h-100">
+              <span class="badge bg-primary mb-2">03</span>
+              <h6 class="fw-bold">Upload Documents</h6>
+              <p class="text-muted small mb-0">Submit required proofs securely and get instant ML eligibility feedback.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 rounded-3 border bg-light h-100">
+              <span class="badge bg-success mb-2">04</span>
+              <h6 class="fw-bold">Officer Review &amp; Decision</h6>
+              <p class="text-muted small mb-0">Chat with your assigned officer and receive final approval updates.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
