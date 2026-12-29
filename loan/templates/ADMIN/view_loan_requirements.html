@@ -1,0 +1,47 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Loan Requirements | Admin{% endblock %}
+
+{% block content %}
+<div class="adm-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+      <h4 class="fw-bold mb-0">Requirements: {{ loan.loan_name }}</h4>
+      <small class="text-muted">{{ loan.bank.bank_name }}</small>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{% url 'view_bank_loans' %}" class="btn btn-sm btn-outline-secondary">Back to Loans</a>
+      <a href="{% url 'add_loan_requirement' loan.id %}" class="btn btn-adm btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Requirement</a>
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Title</th>
+          <th>Description</th>
+          <th>Mandatory</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in requirements %}
+        <tr>
+          <td class="fw-semibold">{{ req.requirement_title }}</td>
+          <td class="small">{{ req.description }}</td>
+          <td>{% if req.is_mandatory %}<span class="badge bg-danger-subtle text-danger">Mandatory</span>{% else %}<span class="badge bg-secondary-subtle text-secondary">Optional</span>{% endif %}</td>
+          <td>
+            <div class="btn-group btn-group-sm">
+              <a href="{% url 'edit_loan_requirement' req.id %}" class="btn btn-outline-primary">Edit</a>
+              <a href="{% url 'delete_loan_requirement' req.id %}" class="btn btn-outline-danger" onclick="return confirm('Delete requirement?')">Delete</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="text-center text-muted py-4">No requirements added.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
