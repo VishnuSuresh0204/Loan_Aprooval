@@ -1,0 +1,25 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Notifications | CrediSphere{% endblock %}
+
+{% block content %}
+<div class="usr-card p-4">
+  <h4 class="fw-bold mb-4">My Notifications</h4>
+  <div class="list-group list-group-flush">
+    {% for n in notifications %}
+    <div class="list-group-item d-flex justify-content-between align-items-start py-3 {% if not n.is_read %}bg-primary-subtle bg-opacity-25{% endif %}">
+      <div>
+        <div class="fw-bold">{{ n.title }}</div>
+        <p class="small text-muted mb-1">{{ n.message }}</p>
+        <small class="text-muted">{{ n.created_at|date:"M d, Y H:i" }}</small>
+      </div>
+      <a href="{% url 'user_read_notification' n.id %}" class="btn btn-sm btn-outline-primary">
+        {% if n.application %}View{% else %}Mark Read{% endif %}
+      </a>
+    </div>
+    {% empty %}
+    <div class="text-center text-muted py-4">No notifications yet.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
