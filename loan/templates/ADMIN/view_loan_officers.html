@@ -1,0 +1,64 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Loan Officers | Admin{% endblock %}
+
+{% block content %}
+<div class="adm-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Loan Officers</h4>
+    <a href="{% url 'add_loan_officer' %}" class="btn btn-adm btn-sm"><i class="bi bi-person-plus me-1"></i>Add Officer</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Officer</th>
+          <th>Employee ID</th>
+          <th>Contact</th>
+          <th>Designation</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for off in officers %}
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              {% if off.profile_image %}
+                <img src="{{ off.profile_image.url }}" class="rounded-circle" style="width:36px;height:36px;object-fit:cover;">
+              {% else %}
+                <span class="badge bg-primary-subtle text-primary rounded-circle p-2"><i class="bi bi-person"></i></span>
+              {% endif %}
+              <div>
+                <div class="fw-semibold">{{ off.name }}</div>
+                <small class="text-muted">@{{ off.login.username }}</small>
+              </div>
+            </div>
+          </td>
+          <td>{{ off.employee_id }}</td>
+          <td class="small">{{ off.email }}<br>{{ off.phone }}</td>
+          <td>{{ off.designation|default:"-" }}</td>
+          <td>
+            {% if off.is_active %}
+              <span class="badge bg-success-subtle text-success">Active</span>
+            {% else %}
+              <span class="badge bg-secondary-subtle text-secondary">Inactive</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="btn-group btn-group-sm">
+              <a href="{% url 'edit_loan_officer' off.id %}" class="btn btn-outline-primary">Edit</a>
+              <a href="{% url 'toggle_officer_status' off.id %}" class="btn btn-outline-warning">Toggle</a>
+              <a href="{% url 'delete_loan_officer' off.id %}" class="btn btn-outline-danger" onclick="return confirm('Delete officer?')">Delete</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No loan officers registered.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
