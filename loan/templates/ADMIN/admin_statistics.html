@@ -1,0 +1,60 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}System Statistics | Admin{% endblock %}
+
+{% block content %}
+<h3 class="fw-bold mb-4">Platform Statistics (Total Applications: {{ total_applications }})</h3>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="adm-card p-4 h-100">
+      <h5 class="fw-bold mb-3">Applications by Bank</h5>
+      <table class="table table-sm align-middle">
+        <thead class="table-light"><tr><th>Bank</th><th>Total</th><th>Approved</th><th>Rejected</th></tr></thead>
+        <tbody>
+          {% for b in bank_statistics %}
+          <tr>
+            <td class="fw-semibold">{{ b.bank_name }}</td>
+            <td>{{ b.total_applications }}</td>
+            <td class="text-success fw-semibold">{{ b.approved }}</td>
+            <td class="text-danger fw-semibold">{{ b.rejected }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center text-muted">No data.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="adm-card p-4 mb-4">
+      <h5 class="fw-bold mb-3">Applications by Category</h5>
+      <table class="table table-sm align-middle">
+        <thead class="table-light"><tr><th>Category</th><th>Applications</th></tr></thead>
+        <tbody>
+          {% for c in category_statistics %}
+          <tr><td class="fw-semibold">{{ c.category_name }}</td><td>{{ c.total_applications }}</td></tr>
+          {% empty %}
+          <tr><td colspan="2" class="text-center text-muted">No data.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="adm-card p-4">
+      <h5 class="fw-bold mb-3">Applications by Status</h5>
+      <table class="table table-sm align-middle">
+        <thead class="table-light"><tr><th>Status</th><th>Count</th></tr></thead>
+        <tbody>
+          {% for s in status_statistics %}
+          <tr><td class="fw-semibold text-capitalize">{{ s.application_status }}</td><td>{{ s.total }}</td></tr>
+          {% empty %}
+          <tr><td colspan="2" class="text-center text-muted">No data.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
