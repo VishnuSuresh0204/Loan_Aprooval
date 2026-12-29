@@ -1,0 +1,78 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Add Bank Loan | Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="adm-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <h4 class="fw-bold mb-0">Add Bank Loan Scheme</h4>
+        <a href="{% url 'view_bank_loans' %}" class="btn btn-sm btn-outline-secondary">Back</a>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Bank *</label>
+            <select name="bank" class="form-select" required>
+              <option value="">Select Bank</option>
+              {% for b in banks %}<option value="{{ b.id }}">{{ b.bank_name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Category *</label>
+            <select name="category" class="form-select" required>
+              <option value="">Select Category</option>
+              {% for c in categories %}<option value="{{ c.id }}">{{ c.category_name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-8">
+            <label class="form-label fw-semibold small">Loan Name *</label>
+            <input type="text" name="loan_name" class="form-control" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Interest Rate (% p.a.) *</label>
+            <input type="number" step="0.01" name="interest_rate" class="form-control" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small">Min Amount *</label>
+            <input type="number" step="0.01" name="minimum_amount" class="form-control" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small">Max Amount *</label>
+            <input type="number" step="0.01" name="maximum_amount" class="form-control" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small">Min Tenure (months) *</label>
+            <input type="number" name="minimum_tenure" class="form-control" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small">Max Tenure (months) *</label>
+            <input type="number" name="maximum_tenure" class="form-control" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Processing Fee</label>
+            <input type="number" step="0.01" name="processing_fee" value="0" class="form-control">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Minimum CIBIL Score</label>
+            <input type="number" name="minimum_cibil_score" value="650" class="form-control">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Min Monthly Income</label>
+            <input type="number" step="0.01" name="minimum_monthly_income" value="0" class="form-control">
+          </div>
+          <div class="col-md-12">
+            <label class="form-label fw-semibold small">Description</label>
+            <textarea name="description" rows="3" class="form-control"></textarea>
+          </div>
+        </div>
+        <div class="mt-4 text-end">
+          <button type="submit" class="btn btn-adm px-4">Create Loan Scheme</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
