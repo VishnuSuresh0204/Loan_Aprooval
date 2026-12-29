@@ -1,0 +1,38 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}My Applications | CrediSphere{% endblock %}
+
+{% block content %}
+<div class="usr-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Loan Application History</h4>
+    <a href="{% url 'user_view_loans' %}" class="btn btn-usr btn-sm"><i class="bi bi-plus-lg me-1"></i>Apply New Loan</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr><th>App #</th><th>Bank &amp; Loan</th><th>Amount</th><th>Tenure</th><th>Status</th><th>Submitted</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td class="fw-semibold">{{ app.application_number }}</td>
+          <td>{{ app.loan.loan_name }}<br><small class="text-muted">{{ app.loan.bank.bank_name }}</small></td>
+          <td>&#8377;{{ app.requested_amount }}</td>
+          <td>{{ app.requested_tenure }} mo</td>
+          <td>
+            <span class="badge {% if app.application_status == 'approved' %}bg-success{% elif app.application_status == 'rejected' %}bg-danger{% elif app.application_status == 'cancelled' %}bg-secondary{% else %}bg-warning text-dark{% endif %}">
+              {{ app.get_application_status_display }}
+            </span>
+          </td>
+          <td class="small text-muted">{{ app.submitted_at|date:"M d, Y" }}</td>
+          <td><a href="{% url 'user_application_details' app.id %}" class="btn btn-sm btn-outline-primary">Details</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No applications submitted yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
