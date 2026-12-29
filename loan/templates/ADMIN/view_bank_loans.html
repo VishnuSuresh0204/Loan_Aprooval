@@ -1,0 +1,52 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Bank Loans | Admin{% endblock %}
+
+{% block content %}
+<div class="adm-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0">Bank Loan Schemes</h4>
+    <a href="{% url 'add_bank_loan' %}" class="btn btn-adm btn-sm"><i class="bi bi-plus-lg me-1"></i>Add Loan</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Loan Name</th>
+          <th>Bank / Category</th>
+          <th>Amount Range</th>
+          <th>Rate / Tenure</th>
+          <th>Min CIBIL</th>
+          <th>Requirements</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for l in loans %}
+        <tr>
+          <td class="fw-semibold">{{ l.loan_name }}</td>
+          <td>{{ l.bank.bank_name }}<br><small class="text-muted">{{ l.category.category_name }}</small></td>
+          <td class="small">&#8377;{{ l.minimum_amount }} - &#8377;{{ l.maximum_amount }}</td>
+          <td class="small">{{ l.interest_rate }}%<br><span class="text-muted">{{ l.minimum_tenure }}-{{ l.maximum_tenure }} mo</span></td>
+          <td><span class="badge bg-light text-dark border">{{ l.minimum_cibil_score }}</span></td>
+          <td>
+            <div class="btn-group btn-group-sm">
+              <a href="{% url 'view_loan_requirements' l.id %}" class="btn btn-outline-info">Eligibility</a>
+              <a href="{% url 'view_document_requirements' l.id %}" class="btn btn-outline-secondary">Docs</a>
+            </div>
+          </td>
+          <td>
+            <div class="btn-group btn-group-sm">
+              <a href="{% url 'edit_bank_loan' l.id %}" class="btn btn-outline-primary">Edit</a>
+              <a href="{% url 'delete_bank_loan' l.id %}" class="btn btn-outline-danger" onclick="return confirm('Delete loan?')">Delete</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No bank loans configured.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
