@@ -1,0 +1,144 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Application {{ application.application_number }} | CrediSphere{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h4 class="fw-bold mb-0">Application {{ application.application_number }}</h4>
+    <small class="text-muted">{{ application.loan.bank.bank_name }} &bull; {{ application.loan.loan_name }}</small>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'user_upload_documents' application.id %}" class="btn btn-sm btn-outline-primary">Upload Docs</a>
+    <a href="{% url 'user_add_feedback' application.id %}" class="btn btn-sm btn-outline-success">Feedback</a>
+    <a href="{% url 'user_add_report' application.id %}" class="btn btn-sm btn-outline-warning">Report Issue</a>
+    {% if application.application_status in 'submitted,pending,under_review,additional_documents' %}
+      <a href="{% url 'user_cancel_application' application.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Cancel this application?')">Cancel</a>
+    {% endif %}
+    <a href="{% url 'user_application_history' %}" class="btn btn-sm btn-outline-secondary">Back</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <!-- Summary -->
+    <div class="usr-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+        <h5 class="fw-bold mb-0">Application Summary</h5>
+        <span class="badge {% if application.application_status == 'approved' %}bg-success{% elif application.application_status == 'rejected' %}bg-danger{% else %}bg-warning text-dark{% endif %} px-3 py-2">
+          {{ application.get_application_status_display }}
+        </span>
+      </div>
+      <div class="row g-3 small">
+        <div class="col-md-4"><strong>Requested Amount:</strong><br>&#8377;{{ application.requested_amount }}</div>
+        <div class="col-md-4"><strong>Tenure:</strong><br>{{ application.requested_tenure }} months</div>
+        <div class="col-md-4"><strong>Assigned Officer:</strong><br>{{ application.assigned_officer.name|default:"Pending Assignment" }}</div>
+        <div class="col-md-4"><strong>CIBIL Score:</strong><br>{{ application.cibil_score }}</div>
+        <div class="col-md-4"><strong>Monthly Income:</strong><br>&#8377;{{ application.monthly_income }}</div>
+        <div class="col-md-4"><strong>Officer Remarks:</strong><br>{{ application.officer_remarks|default:"-" }}</div>
+      </div>
+    </div>
+
+    <!-- AI Eligibility -->
+    <div class="usr-card p-4 mb-4">
+      <h5 class="fw-bold mb-3">AI Eligibility Assessment</h5>
+      {% for pred in predictions %}
+      <div class="p-3 rounded border bg-light mb-2">
+        <div class="d-flex justify-content-between">
+          <strong class="{% if pred.predicted_result == 'eligible' %}text-success{% else %}text-danger{% endif %}">
+            {{ pred.get_predicted_result_display }} ({{ pred.approval_probability }}% probability)
+          </strong>
+          <span class="badge bg-dark">{{ pred.get_risk_level_display }}</span>
+        </div>
+        <p class="small text-muted mb-0 mt-1">{{ pred.prediction_reason }}</p>
+      </div>
+      {% empty %}
+      <p class="text-muted small mb-0">No AI prediction generated for this application.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Additional Document Requests -->
+    {% if document_requests %}
+    <div class="usr-card p-4 mb-4 border-warning">
+      <h5 class="fw-bold mb-3 text-warning-emphasis">Additional Document Requests</h5>
+      {% for req in document_requests %}
+      <div class="p-3 rounded border bg-light mb-2 d-flex justify-content-between align-items-center">
+        <div class="small">
+          <div class="fw-bold">{{ req.document_name }} <span class="badge bg-info-subtle text-dark">{{ req.get_status_display }}</span></div>
+          <div class="text-muted">{{ req.request_message }}</div>
+        </div>
+        {% if req.status == 'requested' %}
+          <a href="{% url 'user_upload_additional_document' req.id %}" class="btn btn-sm btn-usr">Upload</a>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Uploaded Documents -->
+    <div class="usr-card p-4 mb-4">
+      <h5 class="fw-bold mb-3">Uploaded Documents</h5>
+      <table class="table table-sm align-middle">
+        <thead class="table-light"><tr><th>Document</th><th>Status</th><th>Remarks</th><th>File</th></tr></thead>
+        <tbody>
+          {% for doc in documents %}
+          <tr>
+            <td class="fw-semibold">{{ doc.document_name }}</td>
+            <td><span class="badge bg-light text-dark border">{{ doc.verification_status|title }}</span></td>
+            <td class="small text-muted">{{ doc.verification_remarks|default:"-" }}</td>
+            <td><a href="{{ doc.document_file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">View</a></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="text-center text-muted py-3">No documents uploaded yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Messages -->
+    <div class="usr-card p-4">
+      <h5 class="fw-bold mb-3">Messages with Loan Officer</h5>
+      <div class="mb-3 d-grid gap-2" style="max-height:240px;overflow-y:auto;">
+        {% for msg in messages_list %}
+        <div class="p-2 rounded border {% if msg.sender.user_type == 'User' %}bg-primary-subtle{% else %}bg-light{% endif %} small">
+          <div class="fw-bold">{{ msg.sender.username }} <span class="text-muted fw-normal">({{ msg.sent_at|date:"M d, H:i" }})</span></div>
+          <div>{{ msg.message }}</div>
+          {% if msg.attachment %}
+            <a href="{{ msg.attachment.url }}" target="_blank" class="small">Attachment</a>
+          {% endif %}
+        </div>
+        {% empty %}
+        <p class="text-muted small mb-0">No messages yet.</p>
+        {% endfor %}
+      </div>
+      <form method="post" action="{% url 'user_send_message' application.id %}" enctype="multipart/form-data" class="row g-2">
+        {% csrf_token %}
+        <div class="col-md-8">
+          <input type="text" name="message" class="form-control form-control-sm" placeholder="Message your loan officer..." required>
+        </div>
+        <div class="col-md-2">
+          <input type="file" name="attachment" class="form-control form-control-sm">
+        </div>
+        <div class="col-md-2">
+          <button type="submit" class="btn btn-usr btn-sm w-100">Send</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="usr-card p-4">
+      <h5 class="fw-bold mb-3">Status Timeline</h5>
+      {% for h in history %}
+      <div class="p-2 rounded bg-light border mb-2 small">
+        <div class="fw-semibold">{{ h.previous_status|default:"-" }} &rarr; {{ h.new_status }}</div>
+        <div class="text-muted">{{ h.remarks|default:"-" }}</div>
+        <div class="text-muted" style="font-size:0.75rem;">{{ h.changed_at|date:"M d, Y H:i" }}</div>
+      </div>
+      {% empty %}
+      <p class="text-muted small mb-0">No status changes yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
