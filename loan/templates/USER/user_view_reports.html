@@ -1,0 +1,28 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}My Reports | CrediSphere{% endblock %}
+
+{% block content %}
+<div class="usr-card p-4">
+  <h4 class="fw-bold mb-4">My Issue Reports</h4>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light"><tr><th>Application</th><th>Type</th><th>Subject &amp; Description</th><th>Status</th><th>Admin Remarks</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for r in reports %}
+        <tr>
+          <td class="fw-semibold">{{ r.application.application_number }}</td>
+          <td><span class="badge bg-light text-dark border">{{ r.report_type }}</span></td>
+          <td><strong>{{ r.subject }}</strong><br><small class="text-muted">{{ r.description }}</small></td>
+          <td><span class="badge bg-info-subtle text-dark">{{ r.get_status_display }}</span></td>
+          <td class="small text-muted">{{ r.admin_remarks|default:"-" }}</td>
+          <td class="small text-muted">{{ r.created_at|date:"M d, Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No reports submitted yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
