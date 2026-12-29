@@ -1,0 +1,56 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Edit Loan Officer | Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    <div class="adm-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <h4 class="fw-bold mb-0">Edit Loan Officer: {{ officer.name }}</h4>
+        <a href="{% url 'view_loan_officers' %}" class="btn btn-sm btn-outline-secondary">Back</a>
+      </div>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Full Name *</label>
+            <input type="text" name="name" value="{{ officer.name }}" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Employee ID *</label>
+            <input type="text" name="employee_id" value="{{ officer.employee_id }}" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Email *</label>
+            <input type="email" name="email" value="{{ officer.email }}" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Phone *</label>
+            <input type="text" name="phone" value="{{ officer.phone }}" class="form-control" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Designation</label>
+            <input type="text" name="designation" value="{{ officer.designation }}" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Qualification</label>
+            <input type="text" name="qualification" value="{{ officer.qualification }}" class="form-control">
+          </div>
+          <div class="col-md-12">
+            <label class="form-label fw-semibold small">Address</label>
+            <textarea name="address" rows="2" class="form-control">{{ officer.address }}</textarea>
+          </div>
+          <div class="col-md-12">
+            <label class="form-label fw-semibold small">Replace Profile Image</label>
+            <input type="file" name="profile_image" class="form-control" accept="image/*">
+          </div>
+        </div>
+        <div class="mt-4 text-end">
+          <button type="submit" class="btn btn-adm px-4">Update Officer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
