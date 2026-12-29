@@ -1,0 +1,135 @@
+{% extends 'ADMIN/commen.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard | CrediSphere{% endblock %}
+
+{% block content %}
+<div class="rounded-4 p-4 mb-4 text-white shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3" style="background: linear-gradient(120deg, rgba(30, 27, 75, 0.88) 0%, rgba(67, 56, 202, 0.82) 100%), url('{% static 'assets/img/hero-finance-bg.jpg' %}') center/cover no-repeat;">
+  <div>
+    <h3 class="fw-bold mb-1">Admin Overview</h3>
+    <p class="opacity-75 small mb-0">System-wide metrics across banks, loan officers, and applications</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'add_bank' %}" class="btn btn-light btn-sm fw-semibold text-dark"><i class="bi bi-plus-lg me-1"></i>Add Bank</a>
+    <a href="{% url 'add_loan_officer' %}" class="btn btn-outline-light btn-sm"><i class="bi bi-person-plus me-1"></i>Add Officer</a>
+  </div>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="adm-kpi" style="border-left-color: #4f46e5;">
+      <div class="text-muted small fw-semibold">Registered Users</div>
+      <div class="fs-3 fw-bold">{{ total_users }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="adm-kpi" style="border-left-color: #0ea5e9;">
+      <div class="text-muted small fw-semibold">Partner Banks</div>
+      <div class="fs-3 fw-bold">{{ total_banks }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="adm-kpi" style="border-left-color: #8b5cf6;">
+      <div class="text-muted small fw-semibold">Loan Officers</div>
+      <div class="fs-3 fw-bold">{{ total_officers }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="adm-kpi" style="border-left-color: #14b8a6;">
+      <div class="text-muted small fw-semibold">Loan Schemes</div>
+      <div class="fs-3 fw-bold">{{ total_loans }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="adm-card p-3 d-flex justify-content-between align-items-center">
+      <div>
+        <div class="small text-muted">Total Applications</div>
+        <div class="fs-4 fw-bold">{{ total_applications }}</div>
+      </div>
+      <i class="bi bi-files fs-2 text-primary opacity-50"></i>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="adm-card p-3 d-flex justify-content-between align-items-center">
+      <div>
+        <div class="small text-muted">Approved</div>
+        <div class="fs-4 fw-bold text-success">{{ approved }}</div>
+      </div>
+      <i class="bi bi-check-circle fs-2 text-success opacity-50"></i>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="adm-card p-3 d-flex justify-content-between align-items-center">
+      <div>
+        <div class="small text-muted">Pending / Review</div>
+        <div class="fs-4 fw-bold text-warning">{{ pending }}</div>
+      </div>
+      <i class="bi bi-hourglass-split fs-2 text-warning opacity-50"></i>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="adm-card p-3 d-flex justify-content-between align-items-center">
+      <div>
+        <div class="small text-muted">Rejected</div>
+        <div class="fs-4 fw-bold text-danger">{{ rejected }}</div>
+      </div>
+      <i class="bi bi-x-circle fs-2 text-danger opacity-50"></i>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Applications Table -->
+<div class="adm-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0">Recent Loan Applications</h5>
+    <a href="{% url 'admin_view_applications' %}" class="btn btn-sm btn-outline-primary">View All</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>App #</th>
+          <th>Applicant</th>
+          <th>Bank &amp; Loan</th>
+          <th>Amount</th>
+          <th>CIBIL</th>
+          <th>Status</th>
+          <th>Submitted</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for app in recent_applications %}
+        <tr>
+          <td class="fw-semibold">{{ app.application_number }}</td>
+          <td>{{ app.user.name }}</td>
+          <td>
+            <div class="fw-semibold">{{ app.loan.loan_name }}</div>
+            <small class="text-muted">{{ app.loan.bank.bank_name }}</small>
+          </td>
+          <td>&#8377;{{ app.requested_amount }}</td>
+          <td><span class="badge bg-light text-dark border">{{ app.cibil_score }}</span></td>
+          <td>
+            <span class="badge {% if app.application_status == 'approved' %}bg-success{% elif app.application_status == 'rejected' %}bg-danger{% elif app.application_status == 'cancelled' %}bg-secondary{% else %}bg-warning text-dark{% endif %}">
+              {{ app.get_application_status_display }}
+            </span>
+          </td>
+          <td class="small text-muted">{{ app.submitted_at|date:"M d, Y" }}</td>
+          <td>
+            <a href="{% url 'admin_application_details' app.id %}" class="btn btn-sm btn-outline-primary">Details</a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="8" class="text-center text-muted py-4">No loan applications yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
