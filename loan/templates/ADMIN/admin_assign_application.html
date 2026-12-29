@@ -1,0 +1,34 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Assign Application | Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="adm-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+          <h4 class="fw-bold mb-0">Assign Loan Officer</h4>
+          <small class="text-muted">Application {{ application.application_number }} &bull; {{ application.loan.bank.bank_name }}</small>
+        </div>
+        <a href="{% url 'admin_application_details' application.id %}" class="btn btn-sm btn-outline-secondary">Back</a>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-4">
+          <label class="form-label fw-semibold small">Select Officer *</label>
+          <select name="officer" class="form-select" required>
+            <option value="">Choose Officer</option>
+            {% for o in officers %}
+              <option value="{{ o.id }}" {% if application.assigned_officer and application.assigned_officer.id == o.id %}selected{% endif %}>
+                {{ o.name }} ({{ o.employee_id }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-adm w-100">Assign Application</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
