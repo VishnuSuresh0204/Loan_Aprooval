@@ -1,0 +1,66 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Financial Details | CrediSphere{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="usr-card p-4">
+      <div class="mb-4 pb-2 border-bottom">
+        <h4 class="fw-bold mb-1">Financial &amp; Employment Profile</h4>
+        <small class="text-muted">Required before applying for loans and running AI eligibility predictions</small>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">CIBIL Score (300-900) *</label>
+            <input type="number" min="300" max="900" name="cibil_score" value="{{ financial.cibil_score|default:'' }}" class="form-control" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Monthly Income (&#8377;) *</label>
+            <input type="number" step="0.01" name="monthly_income" value="{{ financial.monthly_income|default:'' }}" class="form-control" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Employment Type *</label>
+            <select name="employment_type" class="form-select" required>
+              <option value="salaried" {% if financial.employment_type == 'salaried' %}selected{% endif %}>Salaried</option>
+              <option value="self_employed" {% if financial.employment_type == 'self_employed' %}selected{% endif %}>Self Employed</option>
+              <option value="business" {% if financial.employment_type == 'business' %}selected{% endif %}>Business</option>
+              <option value="unemployed" {% if financial.employment_type == 'unemployed' %}selected{% endif %}>Unemployed</option>
+              <option value="retired" {% if financial.employment_type == 'retired' %}selected{% endif %}>Retired</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Company / Business Name</label>
+            <input type="text" name="company_name" value="{{ financial.company_name|default:'' }}" class="form-control">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Job Designation</label>
+            <input type="text" name="job_designation" value="{{ financial.job_designation|default:'' }}" class="form-control">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small">Work Experience (yrs)</label>
+            <input type="number" step="0.1" name="work_experience" value="{{ financial.work_experience|default:'0' }}" class="form-control">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small">Existing Loan (&#8377;)</label>
+            <input type="number" step="0.01" name="existing_loan_amount" value="{{ financial.existing_loan_amount|default:'0' }}" class="form-control">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small">Monthly EMI (&#8377;)</label>
+            <input type="number" step="0.01" name="monthly_emi" value="{{ financial.monthly_emi|default:'0' }}" class="form-control">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small">Other Expenses (&#8377;)</label>
+            <input type="number" step="0.01" name="other_monthly_expenses" value="{{ financial.other_monthly_expenses|default:'0' }}" class="form-control">
+          </div>
+        </div>
+        <div class="mt-4 text-end">
+          <button type="submit" class="btn btn-usr px-4">Save Financial Details</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
