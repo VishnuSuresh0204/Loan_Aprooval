@@ -1,0 +1,57 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}ML Activities | Admin{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="adm-kpi"><div class="small text-muted">Total Predictions</div><div class="fs-3 fw-bold">{{ total_predictions }}</div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="adm-kpi" style="border-left-color:#10b981;"><div class="small text-muted">Predicted Eligible</div><div class="fs-3 fw-bold text-success">{{ eligible }}</div></div>
+  </div>
+  <div class="col-md-4">
+    <div class="adm-kpi" style="border-left-color:#ef4444;"><div class="small text-muted">Not Eligible</div><div class="fs-3 fw-bold text-danger">{{ not_eligible }}</div></div>
+  </div>
+</div>
+
+<div class="adm-card p-4">
+  <h4 class="fw-bold mb-3">ML Loan Prediction Logs</h4>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Application</th>
+          <th>Applicant</th>
+          <th>Loan / Bank</th>
+          <th>Result</th>
+          <th>Probability</th>
+          <th>Risk</th>
+          <th>Date</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in predictions %}
+        <tr>
+          <td class="fw-semibold">{{ p.application.application_number }}</td>
+          <td>{{ p.application.user.name }}</td>
+          <td>{{ p.application.loan.loan_name }}<br><small class="text-muted">{{ p.application.loan.bank.bank_name }}</small></td>
+          <td>
+            <span class="badge {% if p.predicted_result == 'eligible' %}bg-success{% else %}bg-danger{% endif %}">
+              {{ p.get_predicted_result_display }}
+            </span>
+          </td>
+          <td>{{ p.approval_probability }}%</td>
+          <td>{{ p.get_risk_level_display }}</td>
+          <td class="small text-muted">{{ p.predicted_at|date:"M d, Y H:i" }}</td>
+          <td><a href="{% url 'admin_prediction_details' p.id %}" class="btn btn-sm btn-outline-primary">Details</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="text-center text-muted py-4">No ML predictions recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
