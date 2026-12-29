@@ -2124,10 +2124,28 @@ def user_view_loans(request):
     if bank_id:
         loans = loans.filter(bank_id=bank_id)
 
+    active_loan_ids = set(
+        LoanApplication.objects.filter(
+            user=user,
+            application_status__in=[
+                'submitted', 'pending', 'under_review',
+                'additional_documents', 'approved'
+            ]
+        ).values_list('loan_id', flat=True)
+    )
+    rejected_loan_ids = set(
+        LoanApplication.objects.filter(
+            user=user,
+            application_status='rejected'
+        ).values_list('loan_id', flat=True)
+    ) - active_loan_ids
+
     return render(request, 'USER/user_view_loans.html', {
         'loans': loans,
         'categories': categories,
-        'banks': Bank.objects.filter(is_active=True)
+        'banks': Bank.objects.filter(is_active=True),
+        'active_loan_ids': active_loan_ids,
+        'rejected_loan_ids': rejected_loan_ids,
     })
 
 
@@ -2157,17 +2175,152 @@ def user_loan_details(request, id):
 
     financial = UserFinancialDetails.objects.filter(user=user).first()
 
+    active_application = LoanApplication.objects.filter(
+        user=user,
+        loan=loan,
+        application_status__in=[
+            'submitted', 'pending', 'under_review',
+            'additional_documents', 'approved'
+        ]
+    ).order_by('-submitted_at').first()
+
+    rejected_application = None
+    if not active_application:
+        rejected_application = LoanApplication.objects.filter(
+            user=user,
+            loan=loan,
+            application_status='rejected'
+        ).order_by('-submitted_at').first()
+
     return render(request, 'USER/user_loan_details.html', {
         'loan': loan,
         'requirements': requirements,
         'documents': documents,
-        'financial': financial
+        'financial': financial,
+        'active_application': active_application,
+        'rejected_application': rejected_application,
     })
 
 
 # ==========================================
 # USER - APPLY FOR LOAN
 # ==========================================
+
+def _calculate_monthly_emi(principal, annual_rate_pct, tenure_months):
+    """Calculate standard reducing-balance monthly EMI."""
+    if tenure_months <= 0:
+        return 0.0
+    monthly_rate = float(annual_rate_pct) / (12.0 * 100.0)
+    if monthly_rate <= 0:
+        return float(principal) / tenure_months
+    factor = (1.0 + monthly_rate) ** tenure_months
+    return float(principal) * monthly_rate * factor / (factor - 1.0)
+
+
+def _run_loan_prediction(application, loan, financial, no_of_dependents=0, education=1, total_assets=0.0):
+    """Run Hugging Face ML prediction combined with bank policy & DTI guardrails."""
+    model_path = os.path.join(settings.BASE_DIR, 'model.pkl')
+    scaler_path = os.path.join(settings.BASE_DIR, 'scaler.pkl')
+    if not (os.path.exists(model_path) and os.path.exists(scaler_path)):
+        return None
+
+    import pickle
+    import pandas as pd
+
+    with open(model_path, 'rb') as f:
+        model = pickle.load(f)
+    with open(scaler_path, 'rb') as f:
+        scaler = pickle.load(f)
+
+    monthly_income = float(financial.monthly_income)
+    cibil_score_val = float(financial.cibil_score)
+    loan_amount = float(application.requested_amount)
+    tenure_months = int(application.requested_tenure)
+    loan_term_years = round(tenure_months / 12.0, 2)
+    self_employed = 1 if financial.employment_type in ('self_employed', 'business') else 0
+
+    feature_dict = {
+        'no_of_dependents': int(no_of_dependents),
+        'education': int(education),
+        'self_employed': self_employed,
+        'income_annum': monthly_income * 12.0,
+        'loan_amount': loan_amount,
+        'loan_term': loan_term_years,
+        'cibil_score': cibil_score_val,
+        'Assets': float(total_assets),
+    }
+
+    input_df = pd.DataFrame([feature_dict])
+    scaled_input = scaler.transform(input_df)
+
+    ml_pred = int(model.predict(scaled_input)[0])
+    ml_prob = float(model.predict_proba(scaled_input)[0][1]) * 100.0 if hasattr(model, 'predict_proba') else (100.0 if ml_pred == 1 else 0.0)
+
+    new_emi = _calculate_monthly_emi(loan_amount, loan.interest_rate, tenure_months)
+    total_emi = float(financial.monthly_emi) + new_emi
+    dti_ratio = (total_emi / monthly_income) if monthly_income > 0 else 1.0
+
+    failures = []
+    if cibil_score_val < float(loan.minimum_cibil_score):
+        failures.append(f'CIBIL score ({int(cibil_score_val)}) is below bank minimum ({loan.minimum_cibil_score})')
+    if monthly_income < float(loan.minimum_monthly_income):
+        failures.append(f'Monthly income ({monthly_income:.0f}) is below bank minimum ({float(loan.minimum_monthly_income):.0f})')
+    if financial.employment_type == 'unemployed':
+        failures.append('Applicant employment status is Unemployed')
+    if dti_ratio > 0.65:
+        failures.append(f'Total EMI-to-income ratio ({dti_ratio * 100:.1f}%) exceeds 65% affordability limit')
+
+    if failures:
+        final_prob = min(ml_prob, 38.0)
+        result = 'not_eligible'
+        risk = 'high'
+        reason_text = 'Policy/Affordability flags: ' + '; '.join(failures) + f'. (Raw ML score: {ml_prob:.2f}%)'
+    else:
+        adjusted_prob = ml_prob
+        if dti_ratio > 0.50:
+            adjusted_prob = max(0.0, ml_prob - 8.0)
+        elif dti_ratio <= 0.35 and cibil_score_val >= 720:
+            adjusted_prob = min(99.5, ml_prob + 3.0)
+
+        final_prob = round(adjusted_prob, 2)
+        result = 'eligible' if final_prob >= 50.0 else 'not_eligible'
+        if result == 'eligible':
+            risk = 'low' if (final_prob >= 75.0 and dti_ratio <= 0.45) else 'medium'
+        else:
+            risk = 'high' if final_prob < 40.0 else 'medium'
+
+        reason_text = (
+            f'Passed bank policy (CIBIL {int(cibil_score_val)} >= {loan.minimum_cibil_score}, '
+            f'Est. EMI {new_emi:,.0f}, DTI {dti_ratio * 100:.1f}%). '
+            f'ML model score: {ml_prob:.2f}%.'
+        )
+
+    contributions = {}
+    if hasattr(model, 'coef_'):
+        raw_abs = sum(abs(float(c * s)) for c, s in zip(model.coef_[0], scaled_input[0])) or 1.0
+        for col, coef_val, scaled_val in zip(input_df.columns, model.coef_[0], scaled_input[0]):
+            contributions[col] = round(float(coef_val * scaled_val) / raw_abs * 100.0, 2)
+
+    LoanPrediction.objects.filter(application=application, is_latest=True).update(is_latest=False)
+
+    return LoanPrediction.objects.create(
+        application=application,
+        predicted_result=result,
+        approval_probability=round(final_prob, 2),
+        risk_level=risk,
+        prediction_reason=reason_text,
+        feature_importance=contributions,
+        input_data={
+            **feature_dict,
+            'estimated_new_emi': round(new_emi, 2),
+            'total_emi': round(total_emi, 2),
+            'dti_ratio_pct': round(dti_ratio * 100.0, 2),
+        },
+        model_version='waelGabsi01/loan-approval-prediction + Policy Engine',
+        model_accuracy=91.50,
+        is_latest=True,
+    )
+
 
 def user_apply_loan(request, id):
 
@@ -2196,25 +2349,26 @@ def user_apply_loan(request, id):
         messages.error(request, 'Please complete your financial details first.')
         return redirect('/user_financial_details')
 
+    existing_active = LoanApplication.objects.filter(
+        user=user,
+        loan=loan,
+        application_status__in=[
+            'submitted', 'pending', 'under_review',
+            'additional_documents', 'approved'
+        ]
+    ).order_by('-submitted_at').first()
+
+    if existing_active:
+        messages.error(
+            request,
+            'You already have an active or approved application for this loan. You can only re-apply if your application is rejected.'
+        )
+        return redirect('/user_application_details/' + str(existing_active.id))
+
     if request.method == 'POST':
 
         requested_amount = request.POST.get('requested_amount')
         requested_tenure = request.POST.get('requested_tenure')
-
-        if LoanApplication.objects.filter(
-            user=user,
-            loan=loan,
-            application_status__in=[
-                'submitted', 'pending', 'under_review',
-                'additional_documents', 'approved'
-            ]
-        ).exists():
-
-            messages.error(
-                request,
-                'You already have an active application for this loan.'
-            )
-            return redirect('/user_view_loans')
 
         try:
 
@@ -2262,82 +2416,17 @@ def user_apply_loan(request, id):
             # ==================================
             # ML PREDICTION (waelGabsi01/loan-approval-prediction)
             # ==================================
-
-            model_path = os.path.join(settings.BASE_DIR, 'model.pkl')
-            scaler_path = os.path.join(settings.BASE_DIR, 'scaler.pkl')
-
-            if os.path.exists(model_path) and os.path.exists(scaler_path):
-
-                try:
-                    import pickle
-                    import pandas as pd
-
-                    with open(model_path, 'rb') as f:
-                        model = pickle.load(f)
-                    with open(scaler_path, 'rb') as f:
-                        scaler = pickle.load(f)
-
-                    no_of_dependents = int(request.POST.get('no_of_dependents') or 0)
-                    education = int(request.POST.get('education') or 1)
-                    self_employed = 1 if financial.employment_type in ('self_employed', 'business') else 0
-                    income_annum = float(financial.monthly_income) * 12.0
-                    loan_amount = float(requested_amount)
-                    loan_term_years = round(float(requested_tenure) / 12.0, 2)
-                    cibil_score_val = float(financial.cibil_score)
-                    total_assets = float(request.POST.get('total_assets') or 0)
-
-                    feature_dict = {
-                        'no_of_dependents': no_of_dependents,
-                        'education': education,
-                        'self_employed': self_employed,
-                        'income_annum': income_annum,
-                        'loan_amount': loan_amount,
-                        'loan_term': loan_term_years,
-                        'cibil_score': cibil_score_val,
-                        'Assets': total_assets,
-                    }
-
-                    input_df = pd.DataFrame([feature_dict])
-                    scaled_input = scaler.transform(input_df)
-
-                    prediction = model.predict(scaled_input)[0]
-
-                    if hasattr(model, 'predict_proba'):
-                        probability = float(model.predict_proba(scaled_input)[0][1]) * 100
-                    else:
-                        probability = 100.0 if int(prediction) == 1 else 0.0
-
-                    if int(prediction) == 1:
-                        result = 'eligible'
-                        risk = 'low' if probability >= 75 else 'medium'
-                    else:
-                        result = 'not_eligible'
-                        risk = 'high'
-
-                    contributions = {}
-                    if hasattr(model, 'coef_'):
-                        for col, coef_val, scaled_val in zip(
-                            input_df.columns, model.coef_[0], scaled_input[0]
-                        ):
-                            contributions[col] = round(float(coef_val * scaled_val), 4)
-
-                    LoanPrediction.objects.create(
-                        application=application,
-                        predicted_result=result,
-                        approval_probability=round(probability, 2),
-                        risk_level=risk,
-                        prediction_reason=(
-                            f'Predicted via waelGabsi01/loan-approval-prediction '
-                            f'(LogisticRegression + StandardScaler) with {round(probability, 2)}% approval probability.'
-                        ),
-                        feature_importance=contributions,
-                        input_data=feature_dict,
-                        model_version='waelGabsi01/loan-approval-prediction',
-                        is_latest=True
-                    )
-
-                except Exception as e:
-                    print('ML prediction error:', e)
+            try:
+                _run_loan_prediction(
+                    application=application,
+                    loan=loan,
+                    financial=financial,
+                    no_of_dependents=int(request.POST.get('no_of_dependents') or 0),
+                    education=int(request.POST.get('education') or 1),
+                    total_assets=float(request.POST.get('total_assets') or 0),
+                )
+            except Exception as e:
+                print('ML prediction error:', e)
 
             # ==================================
 
