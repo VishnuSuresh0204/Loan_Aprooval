@@ -3,3 +3,4 @@ env/
 *.py[cod]
 db.sqlite3
 .env
+/loan/media/
