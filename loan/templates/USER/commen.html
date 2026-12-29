@@ -1,0 +1,139 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Customer Portal | CrediSphere{% endblock %}</title>
+  <link href="{% static 'assets/img/favicon.png' %}" rel="icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/vendor/bootstrap-icons/bootstrap-icons.css' %}" rel="stylesheet">
+  <link href="{% static 'assets/css/main.css' %}" rel="stylesheet">
+  <style>
+    :root {
+      --usr-bg: #f4f6fb;
+      --usr-primary: #4338ca;
+      --usr-border: #e2e8f0;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(rgba(244, 246, 251, 0.93), rgba(244, 246, 251, 0.96)), url("{% static 'assets/img/modern-bank-bg.jpg' %}") center/cover fixed no-repeat;
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    h1, h2, h3, h4, h5, .brand-font { font-family: 'Space Grotesk', sans-serif; }
+    .usr-navbar {
+      background: #ffffff;
+      border-bottom: 2px solid var(--usr-primary);
+      box-shadow: 0 2px 12px rgba(67, 56, 202, 0.06);
+      padding: 10px 0;
+    }
+    .usr-navbar .nav-link {
+      color: #334155 !important;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 8px 13px !important;
+      border-radius: 8px;
+      transition: all 0.2s;
+    }
+    .usr-navbar .nav-link:hover {
+      background: #eef2ff;
+      color: var(--usr-primary) !important;
+    }
+    .usr-card {
+      background: #ffffff;
+      border: 1px solid var(--usr-border);
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+    .btn-usr {
+      background: var(--usr-primary);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      border-radius: 8px;
+    }
+    .btn-usr:hover { background: #3730a3; color: #fff; }
+    .usr-footer {
+      margin-top: auto;
+      background: #1e1b4b;
+      color: #c7d2fe;
+      padding: 16px 0;
+      font-size: 0.84rem;
+    }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <nav class="navbar navbar-expand-lg usr-navbar sticky-top">
+    <div class="container">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'user_home' %}">
+        <span class="badge text-white p-2 rounded-3" style="background: var(--usr-primary);"><i class="bi bi-bank2 fs-6"></i></span>
+        <span class="brand-font fw-bold text-dark">CrediSphere</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#userTopNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="userTopNav">
+        <ul class="navbar-nav me-auto gap-1 ms-lg-3">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'user_home' %}"><i class="bi bi-house-door me-1"></i> Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'user_view_loans' %}"><i class="bi bi-search me-1"></i> Browse Loans</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'user_financial_details' %}"><i class="bi bi-wallet2 me-1"></i> Financial Details</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'user_application_history' %}"><i class="bi bi-file-earmark-check me-1"></i> My Applications</a>
+          </li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown"><i class="bi bi-grid me-1"></i> More</a>
+            <ul class="dropdown-menu shadow border-0">
+              <li><a class="dropdown-item" href="{% url 'user_notifications' %}"><i class="bi bi-bell me-2"></i>Notifications</a></li>
+              <li><a class="dropdown-item" href="{% url 'user_view_feedback' %}"><i class="bi bi-star me-2"></i>My Feedback</a></li>
+              <li><a class="dropdown-item" href="{% url 'user_view_reports' %}"><i class="bi bi-flag me-2"></i>My Reports</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{% url 'user_profile' %}"><i class="bi bi-person me-2"></i>My Profile</a></li>
+            </ul>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-light text-dark border px-3 py-2"><i class="bi bi-person-circle me-1 text-primary"></i> {{ request.session.username }}</span>
+          <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-box-arrow-right me-1"></i> Logout</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-3">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show border-0 shadow-sm" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <main class="container py-4 flex-grow-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="usr-footer text-center">
+    <div class="container">CrediSphere Customer Lending Portal &copy; 2026</div>
+  </footer>
+
+  <script src="{% static 'assets/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+  <script src="{% static 'assets/js/main.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
