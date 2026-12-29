@@ -318,3 +318,179 @@ class ApplicationDocument(models.Model):
     def __str__(self):
         return f'{self.document_name} - {self.application.application_number}'
 
+
+
+# ==========================================
+# ML LOAN PREDICTION
+# ==========================================
+
+class LoanPrediction(models.Model):
+
+    PREDICTION_CHOICES = [
+        ('eligible', 'Eligible'),
+        ('not_eligible', 'Not Eligible'),
+    ]
+
+    RISK_CHOICES = [
+        ('low', 'Low Risk'),
+        ('medium', 'Medium Risk'),
+        ('high', 'High Risk'),
+    ]
+
+    application = models.ForeignKey(LoanApplication, on_delete=models.CASCADE, related_name='predictions')
+    predicted_result = models.CharField(max_length=20, choices=PREDICTION_CHOICES)
+    approval_probability = models.DecimalField(max_digits=5, decimal_places=2)
+    risk_level = models.CharField(max_length=20, choices=RISK_CHOICES)
+    prediction_reason = models.TextField(blank=True)
+    feature_importance = models.JSONField(default=dict, blank=True)
+    input_data = models.JSONField(default=dict, blank=True)
+    model_version = models.CharField(max_length=100, blank=True)
+    model_accuracy = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
+    is_latest = models.BooleanField(default=True)
+    predicted_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f'{self.application.application_number} - {self.predicted_result}'
+
+
+# ==========================================
+# ADDITIONAL DOCUMENT REQUEST
+# ==========================================
+
+class AdditionalDocumentRequest(models.Model):
+
+    STATUS_CHOICES = [
+        ('requested', 'Requested'),
+        ('uploaded', 'Uploaded'),
+        ('verified', 'Verified'),
+        ('rejected', 'Rejected'),
+        ('closed', 'Closed'),
+    ]
+
+    application = models.ForeignKey(LoanApplication, on_delete=models.CASCADE, related_name='additional_document_requests')
+    officer = models.ForeignKey(LoanOfficerRegistration, on_delete=models.CASCADE, related_name='document_requests')
+    document_name = models.CharField(max_length=150)
+    request_message = models.TextField()
+    uploaded_document = models.ForeignKey(
+        ApplicationDocument,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='document_requests'
+    )
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='requested')
+    requested_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'{self.document_name} - {self.application.application_number}'
+
+
+# ==========================================
+# APPLICATION MESSAGES
+# ==========================================
+
+class ApplicationMessage(models.Model):
+
+    application = models.ForeignKey(LoanApplication, on_delete=models.CASCADE, related_name='messages')
+    sender = models.ForeignKey(Login, on_delete=models.CASCADE, related_name='application_messages')
+    message = models.TextField()
+    attachment = models.FileField(upload_to='application_messages/', blank=True, null=True)
+    is_read = models.BooleanField(default=False)
+    sent_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['sent_at']
+
+    def __str__(self):
+        return f'{self.sender.username} - {self.application.application_number}'
+
+
+# ==========================================
+# APPLICATION STATUS HISTORY
+# ==========================================
+
+class ApplicationStatusHistory(models.Model):
+
+    application = models.ForeignKey(LoanApplication, on_delete=models.CASCADE, related_name='status_history')
+    previous_status = models.CharField(max_length=30, blank=True)
+    new_status = models.CharField(max_length=30)
+    changed_by = models.ForeignKey(Login, on_delete=models.SET_NULL, null=True, blank=True)
+    remarks = models.TextField(blank=True)
+    changed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-changed_at']
+
+    def __str__(self):
+        return f'{self.application.application_number} - {self.new_status}'
+
+
+# ==========================================
+# FEEDBACK
+# ==========================================
+
+class Feedback(models.Model):
+
+    application = models.ForeignKey(LoanApplication, on_delete=models.CASCADE, related_name='feedbacks')
+    user = models.ForeignKey(UserRegistration, on_delete=models.CASCADE, related_name='feedbacks')
+    rating = models.PositiveIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    subject = models.CharField(max_length=200, blank=True)
+    comment = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'{self.user.name} - {self.application.application_number}'
+
+
+# ==========================================
+# USER REPORTS
+# ==========================================
+
+class Report(models.Model):
+
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('investigating', 'Investigating'),
+        ('resolved', 'Resolved'),
+        ('rejected', 'Rejected'),
+    ]
+
+    application = models.ForeignKey(LoanApplication, on_delete=models.CASCADE, related_name='reports')
+    user = models.ForeignKey(UserRegistration, on_delete=models.CASCADE, related_name='reports')
+    report_type = models.CharField(max_length=100)
+    subject = models.CharField(max_length=200)
+    description = models.TextField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    admin_remarks = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.subject
+
+
+# ==========================================
+# NOTIFICATION
+# ==========================================
+
+class Notification(models.Model):
+
+    recipient = models.ForeignKey(Login, on_delete=models.CASCADE, related_name='notifications')
+    application = models.ForeignKey(
+        LoanApplication,
+        on_delete=models.CASCADE,
+        related_name='notifications',
+        null=True,
+        blank=True
+    )
+    title = models.CharField(max_length=200)
+    message = models.TextField()
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title
