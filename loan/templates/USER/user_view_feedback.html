@@ -1,0 +1,32 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}My Feedback | CrediSphere{% endblock %}
+
+{% block content %}
+<div class="usr-card p-4">
+  <h4 class="fw-bold mb-4">My Submitted Feedback</h4>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light"><tr><th>Application</th><th>Rating</th><th>Subject &amp; Comment</th><th>Date</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for f in feedbacks %}
+        <tr>
+          <td class="fw-semibold">{{ f.application.application_number }}</td>
+          <td><span class="badge bg-warning text-dark">{{ f.rating }} / 5</span></td>
+          <td><strong>{{ f.subject|default:"-" }}</strong><br><small class="text-muted">{{ f.comment }}</small></td>
+          <td class="small text-muted">{{ f.created_at|date:"M d, Y" }}</td>
+          <td>
+            <div class="btn-group btn-group-sm">
+              <a href="{% url 'user_edit_feedback' f.id %}" class="btn btn-outline-primary">Edit</a>
+              <a href="{% url 'user_delete_feedback' f.id %}" class="btn btn-outline-danger" onclick="return confirm('Delete feedback?')">Delete</a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center text-muted py-4">No feedback submitted yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
