@@ -1,0 +1,52 @@
+{% extends 'USER/commen.html' %}
+{% load static %}
+
+{% block title %}Browse Bank Loans | CrediSphere{% endblock %}
+
+{% block content %}
+<div class="rounded-4 p-4 mb-4 text-white shadow-sm" style="background: linear-gradient(120deg, rgba(15, 23, 42, 0.86) 0%, rgba(67, 56, 202, 0.78) 100%), url('{% static 'assets/img/hero-finance-bg.jpg' %}') center/cover no-repeat;">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+      <h4 class="fw-bold mb-1">Available Bank Loan Schemes</h4>
+      <small class="opacity-75">Compare interest rates, limits, and minimum CIBIL criteria across partner banks</small>
+    </div>
+    <form method="get" class="d-flex flex-wrap gap-2">
+      <select name="category" class="form-select form-select-sm" style="width:auto;">
+        <option value="">All Categories</option>
+        {% for c in categories %}<option value="{{ c.id }}">{{ c.category_name }}</option>{% endfor %}
+      </select>
+      <select name="bank" class="form-select form-select-sm" style="width:auto;">
+        <option value="">All Banks</option>
+        {% for b in banks %}<option value="{{ b.id }}">{{ b.bank_name }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn btn-light btn-sm fw-semibold text-primary">Filter</button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-4">
+  {% for loan in loans %}
+  <div class="col-md-6 col-lg-4">
+    <div class="usr-card p-4 h-100 d-flex flex-column">
+      <div class="d-flex justify-content-between align-items-start mb-2">
+        <span class="badge bg-primary-subtle text-primary">{{ loan.category.category_name }}</span>
+        <span class="fw-bold text-success">{{ loan.interest_rate }}% p.a.</span>
+      </div>
+      <h5 class="fw-bold mb-1">{{ loan.loan_name }}</h5>
+      <p class="small text-muted mb-3">{{ loan.bank.bank_name }}</p>
+      <div class="small bg-light p-3 rounded border mb-3 d-grid gap-1">
+        <div class="d-flex justify-content-between"><span>Amount:</span><strong>&#8377;{{ loan.minimum_amount }} - &#8377;{{ loan.maximum_amount }}</strong></div>
+        <div class="d-flex justify-content-between"><span>Tenure:</span><strong>{{ loan.minimum_tenure }} - {{ loan.maximum_tenure }} mo</strong></div>
+        <div class="d-flex justify-content-between"><span>Min CIBIL:</span><strong>{{ loan.minimum_cibil_score }}</strong></div>
+      </div>
+      <div class="mt-auto d-flex gap-2">
+        <a href="{% url 'user_loan_details' loan.id %}" class="btn btn-outline-primary btn-sm flex-grow-1">Details</a>
+        <a href="{% url 'user_apply_loan' loan.id %}" class="btn btn-usr btn-sm flex-grow-1">Apply Now</a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12"><div class="usr-card p-5 text-center text-muted">No active loans match your filter.</div></div>
+  {% endfor %}
+</div>
+{% endblock %}
