@@ -1,0 +1,71 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Generate Report | Admin{% endblock %}
+
+{% block content %}
+<div class="adm-card p-4 mb-4">
+  <h4 class="fw-bold mb-3">Generate Loan Application Report</h4>
+  <form method="post" class="row g-3 align-items-end">
+    {% csrf_token %}
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Start Date</label>
+      <input type="date" name="start_date" class="form-control">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">End Date</label>
+      <input type="date" name="end_date" class="form-control">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Status</label>
+      <select name="status" class="form-select">
+        <option value="">All</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+        <option value="pending">Pending</option>
+        <option value="submitted">Submitted</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Bank</label>
+      <select name="bank" class="form-select">
+        <option value="">All Banks</option>
+        {% for b in banks %}<option value="{{ b.id }}">{{ b.bank_name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-adm w-100">Generate</button>
+    </div>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="adm-kpi"><div class="small text-muted">Total</div><div class="fs-4 fw-bold">{{ total }}</div></div></div>
+  <div class="col-md-3"><div class="adm-kpi" style="border-left-color:#10b981;"><div class="small text-muted">Approved</div><div class="fs-4 fw-bold text-success">{{ approved }}</div></div></div>
+  <div class="col-md-3"><div class="adm-kpi" style="border-left-color:#f59e0b;"><div class="small text-muted">Pending</div><div class="fs-4 fw-bold text-warning">{{ pending }}</div></div></div>
+  <div class="col-md-3"><div class="adm-kpi" style="border-left-color:#ef4444;"><div class="small text-muted">Rejected</div><div class="fs-4 fw-bold text-danger">{{ rejected }}</div></div></div>
+</div>
+
+<div class="adm-card p-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr><th>App #</th><th>Applicant</th><th>Bank &amp; Loan</th><th>Amount</th><th>Status</th><th>Submitted</th></tr>
+      </thead>
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td class="fw-semibold">{{ app.application_number }}</td>
+          <td>{{ app.user.name }}</td>
+          <td>{{ app.loan.bank.bank_name }} - {{ app.loan.loan_name }}</td>
+          <td>&#8377;{{ app.requested_amount }}</td>
+          <td><span class="badge bg-light text-dark border">{{ app.get_application_status_display }}</span></td>
+          <td class="small text-muted">{{ app.submitted_at|date:"M d, Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No matching records.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
