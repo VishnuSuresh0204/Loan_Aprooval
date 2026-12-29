@@ -1,0 +1,66 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Upload Documents | CrediSphere{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h4 class="fw-bold mb-0">Upload Documents: {{ application.application_number }}</h4>
+    <small class="text-muted">{{ application.loan.loan_name }}</small>
+  </div>
+  <a href="{% url 'user_application_details' application.id %}" class="btn btn-sm btn-outline-primary">View Application</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="usr-card p-4">
+      <h5 class="fw-bold mb-3">Upload Document</h5>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if document_requirements %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Document Requirement</label>
+          <select name="document_requirement" class="form-select">
+            <option value="">Other / General Document</option>
+            {% for req in document_requirements %}
+              <option value="{{ req.id }}">{{ req.document_name }} {% if req.is_mandatory %}(Mandatory){% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+        {% endif %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Document Title *</label>
+          <input type="text" name="document_name" class="form-control" placeholder="e.g. PAN Card" required>
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold small">Select File *</label>
+          <input type="file" name="document_file" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-usr w-100">Upload Document</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="usr-card p-4">
+      <h5 class="fw-bold mb-3">Uploaded Documents</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light"><tr><th>Document</th><th>Status</th><th>File</th></tr></thead>
+          <tbody>
+            {% for doc in uploaded_documents %}
+            <tr>
+              <td class="fw-semibold">{{ doc.document_name }}</td>
+              <td><span class="badge bg-light text-dark border">{{ doc.verification_status|title }}</span></td>
+              <td><a href="{{ doc.document_file.url }}" target="_blank" class="btn btn-sm btn-outline-primary">View</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="text-center text-muted py-4">No documents uploaded yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
