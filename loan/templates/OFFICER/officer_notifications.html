@@ -1,0 +1,25 @@
+{% extends 'OFFICER/commen.html' %}
+
+{% block title %}Notifications | Officer{% endblock %}
+
+{% block content %}
+<div class="off-card p-4">
+  <h4 class="fw-bold mb-4">Officer Notifications</h4>
+  <div class="list-group list-group-flush">
+    {% for n in notifications %}
+    <div class="list-group-item d-flex justify-content-between align-items-start py-3 {% if not n.is_read %}bg-success-subtle bg-opacity-25{% endif %}">
+      <div>
+        <div class="fw-bold">{{ n.title }}</div>
+        <p class="small text-muted mb-1">{{ n.message }}</p>
+        <small class="text-muted">{{ n.created_at|date:"M d, Y H:i" }}</small>
+      </div>
+      <a href="{% url 'officer_read_notification' n.id %}" class="btn btn-sm btn-outline-success">
+        {% if n.application %}Open{% else %}Mark Read{% endif %}
+      </a>
+    </div>
+    {% empty %}
+    <div class="text-center text-muted py-4">No notifications found.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
