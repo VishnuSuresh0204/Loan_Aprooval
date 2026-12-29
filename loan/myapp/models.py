@@ -141,3 +141,180 @@ class LoanCategory(models.Model):
 
     def __str__(self):
         return self.category_name
+
+
+# ==========================================
+# BANK LOAN MANAGEMENT
+# ==========================================
+
+class BankLoan(models.Model):
+
+    bank = models.ForeignKey(Bank, on_delete=models.CASCADE, related_name='loans')
+    category = models.ForeignKey(LoanCategory, on_delete=models.CASCADE, related_name='bank_loans')
+    loan_name = models.CharField(max_length=150)
+    description = models.TextField(blank=True)
+    minimum_amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(0)])
+    maximum_amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(0)])
+    interest_rate = models.DecimalField(max_digits=5, decimal_places=2, validators=[MinValueValidator(0)])
+    minimum_tenure = models.PositiveIntegerField()
+    maximum_tenure = models.PositiveIntegerField()
+    processing_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    minimum_cibil_score = models.PositiveIntegerField(default=0)
+    minimum_monthly_income = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'{self.bank.bank_name} - {self.loan_name}'
+
+
+# ==========================================
+# LOAN REQUIREMENTS
+# ==========================================
+
+class LoanRequirement(models.Model):
+
+    loan = models.ForeignKey(BankLoan, on_delete=models.CASCADE, related_name='requirements')
+    requirement_title = models.CharField(max_length=150)
+    description = models.TextField()
+    is_mandatory = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.requirement_title
+
+# ==========================================
+# LOAN DOCUMENT REQUIREMENTS
+# ==========================================
+
+class LoanDocumentRequirement(models.Model):
+
+    loan = models.ForeignKey(BankLoan, on_delete=models.CASCADE, related_name='document_requirements')
+    document_name = models.CharField(max_length=150)
+    description = models.TextField(blank=True)
+    is_mandatory = models.BooleanField(default=True)
+    allowed_file_types = models.CharField(max_length=200, default='pdf,jpg,jpeg,png')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.document_name
+
+# ==========================================
+# USER FINANCIAL DETAILS
+# ==========================================
+
+class UserFinancialDetails(models.Model):
+
+    EMPLOYMENT_CHOICES = [
+        ('salaried', 'Salaried'),
+        ('self_employed', 'Self Employed'),
+        ('business', 'Business'),
+        ('unemployed', 'Unemployed'),
+        ('retired', 'Retired'),
+    ]
+
+    user = models.OneToOneField(UserRegistration, on_delete=models.CASCADE, related_name='financial_details')
+    cibil_score = models.PositiveIntegerField(
+        validators=[MinValueValidator(300), MaxValueValidator(900)]
+    )
+    monthly_income = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(0)])
+    employment_type = models.CharField(max_length=30, choices=EMPLOYMENT_CHOICES)
+    company_name = models.CharField(max_length=150, blank=True)
+    job_designation = models.CharField(max_length=100, blank=True)
+    work_experience = models.DecimalField(max_digits=5, decimal_places=1, default=0)
+    existing_loan_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    monthly_emi = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    other_monthly_expenses = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'{self.user.name} - Financial Details'
+
+# ==========================================
+# LOAN APPLICATION
+# ==========================================
+
+class LoanApplication(models.Model):
+
+    STATUS_CHOICES = [
+        ('submitted', 'Submitted'),
+        ('pending', 'Pending'),
+        ('under_review', 'Under Review'),
+        ('additional_documents', 'Additional Documents Required'),
+        ('approved', 'Approved'),
+        ('rejected', 'Rejected'),
+        ('cancelled', 'Cancelled'),
+    ]
+
+    user = models.ForeignKey(UserRegistration, on_delete=models.CASCADE, related_name='loan_applications')
+    loan = models.ForeignKey(BankLoan, on_delete=models.CASCADE, related_name='applications')
+    assigned_officer = models.ForeignKey(
+        LoanOfficerRegistration,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='assigned_applications'
+    )
+
+    application_number = models.CharField(max_length=50, unique=True)
+    requested_amount = models.DecimalField(max_digits=12, decimal_places=2, validators=[MinValueValidator(0)])
+    requested_tenure = models.PositiveIntegerField()
+
+    # Financial details captured at application time
+    cibil_score = models.PositiveIntegerField(
+        validators=[MinValueValidator(300), MaxValueValidator(900)]
+    )
+    monthly_income = models.DecimalField(max_digits=12, decimal_places=2)
+    employment_type = models.CharField(max_length=30)
+    company_name = models.CharField(max_length=150, blank=True)
+    job_designation = models.CharField(max_length=100, blank=True)
+    work_experience = models.DecimalField(max_digits=5, decimal_places=1, default=0)
+    existing_loan_amount = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+    monthly_emi = models.DecimalField(max_digits=12, decimal_places=2, default=0)
+
+    application_status = models.CharField(max_length=30, choices=STATUS_CHOICES, default='submitted')
+    rejection_reason = models.TextField(blank=True)
+    officer_remarks = models.TextField(blank=True)
+
+    submitted_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    decision_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return self.application_number
+
+# ==========================================
+# APPLICATION DOCUMENTS
+# ==========================================
+
+class ApplicationDocument(models.Model):
+
+    application = models.ForeignKey(LoanApplication, on_delete=models.CASCADE, related_name='documents')
+    document_requirement = models.ForeignKey(
+        LoanDocumentRequirement,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='uploaded_documents'
+    )
+    document_name = models.CharField(max_length=150)
+    document_file = models.FileField(upload_to='loan_documents/')
+    uploaded_by = models.ForeignKey(Login, on_delete=models.SET_NULL, null=True, blank=True)
+    verification_status = models.CharField(
+        max_length=20,
+        choices=[
+            ('pending', 'Pending'),
+            ('verified', 'Verified'),
+            ('rejected', 'Rejected'),
+        ],
+        default='pending'
+    )
+    verification_remarks = models.TextField(blank=True)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f'{self.document_name} - {self.application.application_number}'
+
