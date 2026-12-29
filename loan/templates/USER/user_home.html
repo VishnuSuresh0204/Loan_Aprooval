@@ -1,0 +1,93 @@
+{% extends 'USER/commen.html' %}
+{% load static %}
+
+{% block title %}My Dashboard | CrediSphere{% endblock %}
+
+{% block content %}
+<div class="rounded-4 p-4 mb-4 text-white shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3" style="background: linear-gradient(120deg, rgba(30, 27, 75, 0.88) 0%, rgba(67, 56, 202, 0.78) 100%), url('{% static 'assets/img/ai-analytics-card.jpg' %}') center/cover no-repeat;">
+  <div>
+    <h3 class="fw-bold mb-1">Welcome back, {{ user.name }}</h3>
+    <p class="opacity-75 small mb-0">Track your loan applications, financial profile, and AI eligibility status</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'user_financial_details' %}" class="btn btn-outline-light btn-sm"><i class="bi bi-wallet2 me-1"></i>Financial Profile</a>
+    <a href="{% url 'user_view_loans' %}" class="btn btn-light btn-sm fw-semibold text-primary"><i class="bi bi-search me-1"></i>Browse Loans</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="usr-card p-3 border-start border-4 border-primary">
+      <div class="small text-muted">Total Applications</div>
+      <div class="fs-3 fw-bold">{{ total_applications }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="usr-card p-3 border-start border-4 border-success">
+      <div class="small text-muted">Approved</div>
+      <div class="fs-3 fw-bold text-success">{{ approved }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="usr-card p-3 border-start border-4 border-warning">
+      <div class="small text-muted">In Progress</div>
+      <div class="fs-3 fw-bold text-warning">{{ pending }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="usr-card p-3 border-start border-4 border-danger">
+      <div class="small text-muted">Rejected</div>
+      <div class="fs-3 fw-bold text-danger">{{ rejected }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="usr-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Recent Applications</h5>
+        <a href="{% url 'user_application_history' %}" class="btn btn-sm btn-outline-primary">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>App #</th><th>Bank &amp; Loan</th><th>Amount</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            {% for app in recent_applications %}
+            <tr>
+              <td class="fw-semibold">{{ app.application_number }}</td>
+              <td>{{ app.loan.loan_name }}<br><small class="text-muted">{{ app.loan.bank.bank_name }}</small></td>
+              <td>&#8377;{{ app.requested_amount }}</td>
+              <td><span class="badge bg-info-subtle text-dark">{{ app.get_application_status_display }}</span></td>
+              <td><a href="{% url 'user_application_details' app.id %}" class="btn btn-sm btn-outline-primary">Track</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No applications yet. Browse loans to apply!</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="usr-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Unread Notifications</h5>
+        <a href="{% url 'user_notifications' %}" class="small text-decoration-none">All</a>
+      </div>
+      {% for n in notifications %}
+        <div class="p-2 rounded bg-light border mb-2 small">
+          <div class="fw-semibold">{{ n.title }}</div>
+          <div class="text-muted">{{ n.message|truncatechars:70 }}</div>
+          <a href="{% url 'user_read_notification' n.id %}" class="small text-decoration-none">View &rarr;</a>
+        </div>
+      {% empty %}
+        <p class="text-muted small mb-0">You have no unread notifications.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
