@@ -1,0 +1,38 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Update Report | Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="adm-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <h4 class="fw-bold mb-0">Update Issue Report</h4>
+        <a href="{% url 'admin_view_reports' %}" class="btn btn-sm btn-outline-secondary">Back</a>
+      </div>
+      <div class="p-3 bg-light rounded border mb-3 small">
+        <div><strong>User:</strong> {{ report.user.name }}</div>
+        <div><strong>Subject:</strong> {{ report.subject }}</div>
+        <div><strong>Description:</strong> {{ report.description }}</div>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Status *</label>
+          <select name="status" class="form-select" required>
+            <option value="pending" {% if report.status == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="investigating" {% if report.status == 'investigating' %}selected{% endif %}>Investigating</option>
+            <option value="resolved" {% if report.status == 'resolved' %}selected{% endif %}>Resolved</option>
+            <option value="rejected" {% if report.status == 'rejected' %}selected{% endif %}>Rejected</option>
+          </select>
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold small">Admin Remarks</label>
+          <textarea name="admin_remarks" rows="3" class="form-control">{{ report.admin_remarks }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-adm w-100">Update Report</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
