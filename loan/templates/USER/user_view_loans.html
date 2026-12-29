@@ -41,7 +41,13 @@
       </div>
       <div class="mt-auto d-flex gap-2">
         <a href="{% url 'user_loan_details' loan.id %}" class="btn btn-outline-primary btn-sm flex-grow-1">Details</a>
-        <a href="{% url 'user_apply_loan' loan.id %}" class="btn btn-usr btn-sm flex-grow-1">Apply Now</a>
+        {% if loan.id in active_loan_ids %}
+          <a href="{% url 'user_application_history' %}" class="btn btn-secondary btn-sm flex-grow-1">Applied</a>
+        {% elif loan.id in rejected_loan_ids %}
+          <a href="{% url 'user_apply_loan' loan.id %}" class="btn btn-warning btn-sm fw-semibold flex-grow-1">Re-apply</a>
+        {% else %}
+          <a href="{% url 'user_apply_loan' loan.id %}" class="btn btn-usr btn-sm flex-grow-1">Apply Now</a>
+        {% endif %}
       </div>
     </div>
   </div>
