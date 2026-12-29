@@ -1,0 +1,36 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}Edit Document Requirement | Admin{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="adm-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <h4 class="fw-bold mb-0">Edit Document Requirement</h4>
+        <a href="{% url 'view_document_requirements' document.loan.id %}" class="btn btn-sm btn-outline-secondary">Back</a>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Document Name *</label>
+          <input type="text" name="document_name" value="{{ document.document_name }}" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Description</label>
+          <textarea name="description" rows="2" class="form-control">{{ document.description }}</textarea>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Allowed File Types</label>
+          <input type="text" name="allowed_file_types" value="{{ document.allowed_file_types }}" class="form-control">
+        </div>
+        <div class="form-check mb-4">
+          <input class="form-check-input" type="checkbox" name="is_mandatory" id="isMandatory" {% if document.is_mandatory %}checked{% endif %}>
+          <label class="form-check-label small fw-semibold" for="isMandatory">Mandatory Document</label>
+        </div>
+        <button type="submit" class="btn btn-adm w-100">Update Document Requirement</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
