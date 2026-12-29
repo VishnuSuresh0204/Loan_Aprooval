@@ -1,0 +1,87 @@
+{% extends 'ADMIN/commen.html' %}
+
+{% block title %}User Details | Admin{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="fw-bold mb-0">Applicant Profile: {{ user.name }}</h4>
+  <a href="{% url 'view_users' %}" class="btn btn-sm btn-outline-secondary">Back to Users</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="adm-card p-4 text-center mb-4">
+      {% if user.profile_image %}
+        <img src="{{ user.profile_image.url }}" class="rounded-circle mb-3" style="width:90px;height:90px;object-fit:cover;">
+      {% else %}
+        <div class="badge bg-primary-subtle text-primary rounded-circle p-4 mb-3"><i class="bi bi-person fs-2"></i></div>
+      {% endif %}
+      <h5 class="fw-bold mb-1">{{ user.name }}</h5>
+      <p class="text-muted small mb-2">@{{ user.login.username }}</p>
+      {% if user.is_blocked %}
+        <span class="badge bg-danger mb-3">Blocked</span>
+      {% else %}
+        <span class="badge bg-success mb-3">Active</span>
+      {% endif %}
+      <div class="text-start small border-top pt-3 d-grid gap-2">
+        <div><strong>Email:</strong> {{ user.email }}</div>
+        <div><strong>Phone:</strong> {{ user.phone|default:"-" }}</div>
+        <div><strong>Gender:</strong> {{ user.gender|default:"-" }}</div>
+        <div><strong>DOB:</strong> {{ user.date_of_birth|default:"-" }}</div>
+        <div><strong>Address:</strong> {{ user.address|default:"-" }}</div>
+      </div>
+    </div>
+
+    <div class="adm-card p-4">
+      <h6 class="fw-bold mb-3 border-bottom pb-2">Financial Profile</h6>
+      {% if financial %}
+        <div class="small d-grid gap-2">
+          <div class="d-flex justify-content-between"><span>CIBIL Score:</span><strong>{{ financial.cibil_score }}</strong></div>
+          <div class="d-flex justify-content-between"><span>Monthly Income:</span><strong>&#8377;{{ financial.monthly_income }}</strong></div>
+          <div class="d-flex justify-content-between"><span>Employment:</span><strong>{{ financial.get_employment_type_display }}</strong></div>
+          <div class="d-flex justify-content-between"><span>Company:</span><strong>{{ financial.company_name|default:"-" }}</strong></div>
+          <div class="d-flex justify-content-between"><span>Experience:</span><strong>{{ financial.work_experience }} yrs</strong></div>
+          <div class="d-flex justify-content-between"><span>Existing Loans:</span><strong>&#8377;{{ financial.existing_loan_amount }}</strong></div>
+          <div class="d-flex justify-content-between"><span>Monthly EMI:</span><strong>&#8377;{{ financial.monthly_emi }}</strong></div>
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">No financial details submitted yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="adm-card p-4">
+      <h5 class="fw-bold mb-3">Loan Applications</h5>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>App #</th>
+              <th>Bank &amp; Loan</th>
+              <th>Amount</th>
+              <th>Tenure</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for app in applications %}
+            <tr>
+              <td class="fw-semibold">{{ app.application_number }}</td>
+              <td>{{ app.loan.loan_name }}<br><small class="text-muted">{{ app.loan.bank.bank_name }}</small></td>
+              <td>&#8377;{{ app.requested_amount }}</td>
+              <td>{{ app.requested_tenure }} mo</td>
+              <td><span class="badge bg-info-subtle text-dark">{{ app.get_application_status_display }}</span></td>
+              <td><a href="{% url 'admin_application_details' app.id %}" class="btn btn-sm btn-outline-primary">View</a></td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No applications submitted.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
