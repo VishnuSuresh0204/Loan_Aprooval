@@ -2621,6 +2621,8 @@ def user_application_details(request, id):
     history = application.status_history.all()
     document_requests = application.additional_document_requests.all()
     messages_list = application.messages.select_related('sender').all()
+    user_feedback = Feedback.objects.filter(application=application, user=user).first()
+    user_report = Report.objects.filter(application=application, user=user).first()
 
     return render(request, 'USER/user_application_details.html', {
         'application': application,
@@ -2628,7 +2630,9 @@ def user_application_details(request, id):
         'predictions': predictions,
         'history': history,
         'document_requests': document_requests,
-        'messages_list': messages_list
+        'messages_list': messages_list,
+        'user_feedback': user_feedback,
+        'user_report': user_report,
     })
 
 
@@ -2701,6 +2705,11 @@ def user_add_feedback(request, id):
         id=id,
         user=user
     )
+
+    existing_feedback = Feedback.objects.filter(application=application, user=user).first()
+    if existing_feedback:
+        messages.info(request, 'You have already submitted feedback for this loan application. You can edit or delete it here.')
+        return redirect('/user_edit_feedback/' + str(existing_feedback.id))
 
     if request.method == 'POST':
 
@@ -2846,6 +2855,11 @@ def user_add_report(request, id):
         user=user
     )
 
+    existing_report = Report.objects.filter(application=application, user=user).first()
+    if existing_report:
+        messages.info(request, 'You have already submitted a report for this loan application. You can edit or delete it here.')
+        return redirect('/user_edit_report/' + str(existing_report.id))
+
     if request.method == 'POST':
 
         Report.objects.create(
@@ -2885,6 +2899,57 @@ def user_view_reports(request):
     return render(request, 'USER/user_view_reports.html', {
         'reports': reports
     })
+
+
+def user_edit_report(request, id):
+
+    if 'userid' not in request.session:
+        return redirect('/login')
+
+    if request.session.get('usertype') != 'User':
+        return redirect('/login')
+
+    user = get_object_or_404(
+        UserRegistration,
+        login_id=request.session['userid'],
+        is_blocked=False
+    )
+
+    report = get_object_or_404(Report, id=id, user=user)
+
+    if request.method == 'POST':
+        report.report_type = request.POST.get('report_type')
+        report.subject = request.POST.get('subject')
+        report.description = request.POST.get('description')
+        report.save()
+
+        messages.success(request, 'Report updated successfully.')
+        return redirect('/user_view_reports')
+
+    return render(request, 'USER/user_edit_report.html', {
+        'report': report
+    })
+
+
+def user_delete_report(request, id):
+
+    if 'userid' not in request.session:
+        return redirect('/login')
+
+    if request.session.get('usertype') != 'User':
+        return redirect('/login')
+
+    user = get_object_or_404(
+        UserRegistration,
+        login_id=request.session['userid'],
+        is_blocked=False
+    )
+
+    report = get_object_or_404(Report, id=id, user=user)
+    report.delete()
+
+    messages.success(request, 'Report deleted successfully.')
+    return redirect('/user_view_reports')
 
 
 # ==========================================
