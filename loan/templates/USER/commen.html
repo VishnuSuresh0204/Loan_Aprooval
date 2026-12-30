@@ -106,6 +106,31 @@
           </li>
         </ul>
         <div class="d-flex align-items-center gap-2">
+          <div class="dropdown">
+            <a href="#" class="btn btn-light btn-sm border position-relative" data-bs-toggle="dropdown" title="Notifications">
+              <i class="bi bi-bell{% if unread_notification_count %}-fill text-primary{% endif %}"></i>
+              {% if unread_notification_count %}
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">{{ unread_notification_count }}</span>
+              {% endif %}
+            </a>
+            <div class="dropdown-menu dropdown-menu-end shadow border-0 p-2" style="min-width: 290px;">
+              <div class="d-flex justify-content-between align-items-center px-2 py-1 border-bottom mb-1">
+                <span class="fw-bold small">Notifications</span>
+                {% if unread_notification_count %}<span class="badge bg-danger-subtle text-danger">{{ unread_notification_count }} New</span>{% endif %}
+              </div>
+              {% for n in unread_notifications %}
+                <a href="{% url 'user_read_notification' n.id %}" class="dropdown-item rounded py-2 small text-wrap">
+                  <div class="fw-semibold text-dark">{{ n.title }}</div>
+                  <div class="text-muted" style="font-size:0.78rem;">{{ n.message|truncatechars:60 }}</div>
+                </a>
+              {% empty %}
+                <div class="text-muted small text-center py-2">No new notifications</div>
+              {% endfor %}
+              <div class="border-top mt-1 pt-1 text-center">
+                <a href="{% url 'user_notifications' %}" class="small fw-semibold text-decoration-none">View All Notifications</a>
+              </div>
+            </div>
+          </div>
           <span class="badge bg-light text-dark border px-3 py-2"><i class="bi bi-person-circle me-1 text-primary"></i> {{ request.session.username }}</span>
           <a href="{% url 'logout' %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-box-arrow-right me-1"></i> Logout</a>
         </div>
@@ -114,6 +139,21 @@
   </nav>
 
   <div class="container mt-3">
+    {% if unread_notification_count and request.resolver_match.url_name != 'user_notifications' %}
+      <div class="alert alert-primary alert-dismissible fade show border-0 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-2" role="alert">
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-primary rounded-pill"><i class="bi bi-bell-fill me-1"></i>{{ unread_notification_count }} New</span>
+          <span class="small">
+            <strong>{{ latest_unread_notification.title }}:</strong> {{ latest_unread_notification.message|truncatechars:90 }}
+          </span>
+        </div>
+        <div class="d-flex align-items-center gap-2 me-4">
+          <a href="{% url 'user_read_notification' latest_unread_notification.id %}" class="btn btn-sm btn-primary">Open</a>
+          <a href="{% url 'user_notifications' %}" class="btn btn-sm btn-outline-primary">All ({{ unread_notification_count }})</a>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endif %}
     {% if messages %}
       {% for message in messages %}
         <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show border-0 shadow-sm" role="alert">
