@@ -1,0 +1,41 @@
+{% extends 'USER/commen.html' %}
+
+{% block title %}Edit Report | CrediSphere{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="usr-card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+          <h4 class="fw-bold mb-0">Edit Issue Report</h4>
+          <small class="text-muted">Application {{ report.application.application_number }}</small>
+        </div>
+        <a href="{% url 'user_view_reports' %}" class="btn btn-sm btn-outline-secondary">Back</a>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Report Type *</label>
+          <select name="report_type" class="form-select" required>
+            <option value="Delay" {% if report.report_type == 'Delay' %}selected{% endif %}>Processing Delay</option>
+            <option value="Document Issue" {% if report.report_type == 'Document Issue' %}selected{% endif %}>Document Issue</option>
+            <option value="Officer Behaviour" {% if report.report_type == 'Officer Behaviour' %}selected{% endif %}>Officer Behaviour</option>
+            <option value="Technical" {% if report.report_type == 'Technical' %}selected{% endif %}>Technical / System Issue</option>
+            <option value="Other" {% if report.report_type == 'Other' %}selected{% endif %}>Other</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Subject *</label>
+          <input type="text" name="subject" value="{{ report.subject }}" class="form-control" required>
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold small">Description *</label>
+          <textarea name="description" rows="4" class="form-control" required>{{ report.description }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-usr w-100">Update Report</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
