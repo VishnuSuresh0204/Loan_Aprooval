@@ -10,8 +10,16 @@
   </div>
   <div class="d-flex flex-wrap gap-2">
     <a href="{% url 'user_upload_documents' application.id %}" class="btn btn-sm btn-outline-primary">Upload Docs</a>
-    <a href="{% url 'user_add_feedback' application.id %}" class="btn btn-sm btn-outline-success">Feedback</a>
-    <a href="{% url 'user_add_report' application.id %}" class="btn btn-sm btn-outline-warning">Report Issue</a>
+    {% if user_feedback %}
+      <a href="{% url 'user_edit_feedback' user_feedback.id %}" class="btn btn-sm btn-outline-success">Edit Feedback</a>
+    {% else %}
+      <a href="{% url 'user_add_feedback' application.id %}" class="btn btn-sm btn-outline-success">Add Feedback</a>
+    {% endif %}
+    {% if user_report %}
+      <a href="{% url 'user_edit_report' user_report.id %}" class="btn btn-sm btn-outline-warning">Edit Report</a>
+    {% else %}
+      <a href="{% url 'user_add_report' application.id %}" class="btn btn-sm btn-outline-warning">Report Issue</a>
+    {% endif %}
     {% if application.application_status in 'submitted,pending,under_review,additional_documents' %}
       <a href="{% url 'user_cancel_application' application.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Cancel this application?')">Cancel</a>
     {% endif %}
